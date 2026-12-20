@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
   <style>
     :root {
@@ -904,12 +905,12 @@
 
     .toast-wrap {
       position: fixed;
-      top: 64px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 32px);
       max-width: 390px;
-      z-index: 60;
+      z-index: 80;
       pointer-events: none;
       display: flex;
       flex-direction: column;
@@ -1641,6 +1642,9 @@
         botTimers: [],
         sse: null,
         pollId: null,
+        peer: null,
+        hostConns: {},
+        guestConn: null,
         joinRetryId: null,
         lobbySyncId: null,
         seenMsgs: {},
@@ -1706,10 +1710,10 @@
       }
 
       /* ============================================================
-         ONLINE RELAY (ntfy.sh with retry heartbeat + SSE + JSON poll)
+         ONLINE RELAY (PeerJS WebRTC - Zero CORS, Direct P2P)
       ============================================================ */
-      function getTopic() {
-        return 'dwl_game_v2_' + state.roomCode.toUpperCase();
+      function getHostPeerId() {
+        return 'dwl-pk-room-' + state.roomCode.toUpperCase();
       }
 
       function setConnStatus(ok) {
@@ -1739,26 +1743,43 @@
           data: data || {}
         };
         state.seenMsgs[payload.msgId] = true;
-        try {
-          fetch('https://ntfy.sh/' + getTopic(), {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-            body: JSON.stringify(payload)
-          }).then(function (r) {
-            if (r.ok) setConnStatus(true);
-          }).catch(function () {});
-        } catch (e) {}
+        if (state.isHost) {
+          var keys = Object.keys(state.hostConns);
+          for (var i = 0; i < keys.length; i++) {
+            var c = state.hostConns[keys[i]];
+            if (c && c.open) {
+              try { c.send(payload); } catch (e) {}
+            }
+          }
+        } else if (state.guestConn && state.guestConn.open) {
+          try { state.guestConn.send(payload); } catch (e) {}
+        }
+      }
+
+      function relayFromHost(payload, excludeConn) {
+        var keys = Object.keys(state.hostConns);
+        for (var i = 0; i < keys.length; i++) {
+          var c = state.hostConns[keys[i]];
+          if (c && c.open && c !== excludeConn) {
+            try { c.send(payload); } catch (e) {}
+          }
+        }
       }
 
       function disconnectOnline() {
         clearOnlineLoops();
-        if (state.sse) {
-          try { state.sse.close(); } catch (e) {}
-          state.sse = null;
+        if (state.guestConn) {
+          try { state.guestConn.close(); } catch (e) {}
+          state.guestConn = null;
         }
-        if (state.pollId) {
-          clearInterval(state.pollId);
-          state.pollId = null;
+        var keys = Object.keys(state.hostConns || {});
+        for (var i = 0; i < keys.length; i++) {
+          try { state.hostConns[keys[i]].close(); } catch (e) {}
+        }
+        state.hostConns = {};
+        if (state.peer) {
+          try { state.peer.destroy(); } catch (e) {}
+          state.peer = null;
         }
         state.connected = false;
         state.joinedAck = false;
@@ -1767,60 +1788,61 @@
       function connectOnline(onOpenCallback) {
         disconnectOnline();
         setConnStatus(false);
-        var topic = getTopic();
-        var opened = false;
 
-        function fireOpen() {
-          setConnStatus(true);
-          if (!opened) {
-            opened = true;
+        if (typeof Peer === 'undefined') {
+          showToast('PeerJS failed to load. Check internet connection.', true);
+          return;
+        }
+
+        var peerId = state.isHost ? getHostPeerId() : undefined;
+        var peer = new Peer(peerId, { debug: 0 });
+        state.peer = peer;
+
+        peer.on('open', function () {
+          if (state.isHost) {
+            setConnStatus(true);
             if (onOpenCallback) onOpenCallback();
+          } else {
+            var conn = peer.connect(getHostPeerId(), { reliable: true });
+            state.guestConn = conn;
+            conn.on('open', function () {
+              setConnStatus(true);
+              if (onOpenCallback) onOpenCallback();
+            });
+            conn.on('data', function (msg) {
+              if (!msg || !msg.msgId || state.seenMsgs[msg.msgId]) return;
+              state.seenMsgs[msg.msgId] = true;
+              handleRoomMessage(msg);
+            });
+            conn.on('close', function () { setConnStatus(false); });
+            conn.on('error', function () { setConnStatus(false); });
           }
-        }
+        });
 
-        try {
-          var es = new EventSource('https://ntfy.sh/' + topic + '/sse?since=60s');
-          state.sse = es;
-          es.onopen = function () { fireOpen(); };
-          es.onmessage = function (ev) {
-            fireOpen();
-            handleRawNtfyLine(ev.data);
-          };
-          es.onerror = function () {
-            setConnStatus(false);
-          };
-        } catch (e) {}
+        peer.on('connection', function (conn) {
+          if (!state.isHost) return;
+          state.hostConns[conn.peer] = conn;
+          conn.on('open', function () {
+            setConnStatus(true);
+            broadcastRoomState();
+          });
+          conn.on('data', function (msg) {
+            if (!msg || !msg.msgId || state.seenMsgs[msg.msgId]) return;
+            state.seenMsgs[msg.msgId] = true;
+            // Relay peer messages (chat, voice, progress, stop, challenge) to other guests
+            if (msg.type === 'CHAT_MSG' || msg.type === 'VOICE_MSG' || msg.type === 'PROGRESS' || msg.type === 'STOP_ROUND' || msg.type === 'CHALLENGE_ANSWER') {
+              relayFromHost(msg, conn);
+            }
+            handleRoomMessage(msg);
+          });
+          conn.on('close', function () {
+            delete state.hostConns[conn.peer];
+          });
+        });
 
-        // Poll every 2 seconds as fallback for mobile networks
-        function pollOnce() {
-          if (state.mode !== 'online' || !state.roomCode) return;
-          try {
-            fetch('https://ntfy.sh/' + topic + '/json?poll=1&since=60s')
-              .then(function (r) { return r.text(); })
-              .then(function (txt) {
-                fireOpen();
-                var lines = txt.split('\n');
-                for (var i = 0; i < lines.length; i++) {
-                  if (lines[i].trim()) handleRawNtfyLine(lines[i]);
-                }
-              })
-              .catch(function () { setConnStatus(false); });
-          } catch (e) {}
-        }
-
-        pollOnce();
-        state.pollId = setInterval(pollOnce, 2000);
-      }
-
-      function handleRawNtfyLine(line) {
-        try {
-          var outer = JSON.parse(line);
-          if (!outer || !outer.message) return;
-          var msg = JSON.parse(outer.message);
-          if (!msg || !msg.msgId || state.seenMsgs[msg.msgId]) return;
-          state.seenMsgs[msg.msgId] = true;
-          handleRoomMessage(msg);
-        } catch (e) {}
+        peer.on('error', function () {
+          setConnStatus(false);
+        });
       }
 
       function handleRoomMessage(msg) {
@@ -2696,8 +2718,9 @@
                 '<div class="ans-player" style="flex-direction:column; align-items:flex-start;">' +
                   '<div style="display:flex; align-items:center; gap:5px; width:100%;">' +
                     '<span>' + p.avatar + '</span>' +
-                    '<span style="font-weight:700; color:#065f46;">' + p.name + ':</span>' +
-                    '<span class="ans-word">' + (r.raw || '—') + '</span>' +
+                    '<span dir="auto" style="font-weight:700; color:#065f46;">' + p.name + '</span>' +
+                    '<span style="color:#6b7280;">:</span>' +
+                    '<span dir="auto" class="ans-word">' + (r.raw || '—') + '</span>' +
                   '</div>' +
                   chHtml +
                 '</div>' +
@@ -2952,6 +2975,9 @@
         $('btn-lang').onclick = function () {
           SoundFX.click();
           state.uiLang = state.uiLang === 'ur' ? 'en' : 'ur';
+          if (state.mode !== 'online' || !$('screen-home').classList.contains('hidden')) {
+            state.gameLang = state.uiLang;
+          }
           safeSave('dwl_lang', state.uiLang);
           applyLang();
         };
