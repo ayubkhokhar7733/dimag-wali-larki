@@ -1084,9 +1084,10 @@
         for (var k = 0; k < 4; k++) if (state.tokens[pIdx][k] >= FINISH_POS) finishedCount++;
         if (finishedCount === 4) {
           state.gameOver = true;
+          state.winnerName = PLAYERS[pIdx].name;
           Sound.win();
           var wb = document.getElementById('winner-banner');
-          wb.textContent = '👑 ' + PLAYERS[pIdx].name + ' Wins the Game!';
+          wb.textContent = '👑 ' + state.winnerName + ' Wins the Game!';
           wb.classList.remove('hidden');
           setStatus('Game Over!');
           renderUI();
@@ -1223,6 +1224,7 @@
           dice: state.dice,
           rolled: state.rolled,
           gameOver: state.gameOver,
+          winnerName: state.winnerName || '',
           tokens: state.tokens,
           started: state.onlineStarted,
           status: document.getElementById('status-msg').textContent
@@ -1276,13 +1278,23 @@
         ludoRoomRef.child('state').on('value', function (snap) {
           var st = snap.val();
           if (!st) return;
+          var wasOver = state.gameOver;
           state.turn = st.turn || 0;
           state.dice = st.dice || 6;
           state.rolled = !!st.rolled;
           state.gameOver = !!st.gameOver;
+          state.winnerName = st.winnerName || '';
           state.onlineStarted = !!st.started;
           if (st.tokens) state.tokens = st.tokens;
           if (st.status) setStatus(st.status);
+          var wb = document.getElementById('winner-banner');
+          if (state.gameOver && state.winnerName) {
+            wb.textContent = '👑 ' + state.winnerName + ' Wins the Game!';
+            wb.classList.remove('hidden');
+            if (!wasOver) Sound.win();
+          } else {
+            wb.classList.add('hidden');
+          }
           renderOnlineLobby();
           renderUI();
         });
