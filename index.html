@@ -1008,6 +1008,7 @@
         <span id="hdr-title" class="brand-title">دماغ والی لڑکی</span>
       </div>
       <div class="header-actions">
+        <button id="btn-header-exit" type="button" class="icon-btn hidden" aria-label="Exit to Home" title="Exit to Home">🏠</button>
         <button id="btn-chat-toggle" type="button" class="icon-btn" style="position:relative;" aria-label="Chat">
           <span>💬</span>
           <span id="chat-badge" class="chat-badge hidden">0</span>
@@ -1462,6 +1463,7 @@
           micRecording: 'ریکارڈنگ... روکنے کے لیے دوبارہ دبائیں (زیادہ سے زیادہ 8s)',
           errName: 'براہِ کرم اپنا نام لکھیں!',
           errCode: '4 حروف کا روم کوڈ لکھیں!',
+          exitConfirm: 'کیا آپ واقعی گیم چھوڑ کر ہوم اسکرین پر جانا چاہتے ہیں؟',
           errMinPlayers: 'آن لائن گیم کے لیے کم از کم 2 کھلاڑی ضروری ہیں!',
           ptsWord: 'پوائنٹس',
           waInvite: function (code, url) {
@@ -1543,6 +1545,7 @@
           micRecording: 'Recording... tap again to send (max 8s)',
           errName: 'Please enter your name first!',
           errCode: 'Please enter a 4-character room code!',
+          exitConfirm: 'Are you sure you want to exit to the Home screen?',
           errMinPlayers: 'At least 2 players are needed to start online!',
           ptsWord: 'pts',
           waInvite: function (code, url) {
@@ -1791,6 +1794,8 @@
         for (var i = 0; i < ids.length; i++) {
           $(ids[i]).classList.toggle('hidden', ids[i] !== id);
         }
+        var exitBtn = $('btn-header-exit');
+        if (exitBtn) exitBtn.classList.toggle('hidden', id === 'screen-home');
         window.scrollTo(0, 0);
       }
 
@@ -3077,6 +3082,20 @@
           SoundFX.muted = !SoundFX.muted;
           $('btn-sound').textContent = SoundFX.muted ? '🔇' : '🔊';
           if (!SoundFX.muted) SoundFX.click();
+        };
+
+        $('btn-header-exit').onclick = function () {
+          SoundFX.click();
+          if (!window.confirm(t('exitConfirm'))) return;
+          state.roundActive = false;
+          state.chatOpen = false;
+          $('chat-backdrop').classList.add('hidden');
+          $('ov-spinner').classList.add('hidden');
+          $('ov-stopped').classList.add('hidden');
+          clearTimers();
+          clearChatHistory();
+          disconnectOnline();
+          showScreen('screen-home');
         };
 
         $('btn-create-room').onclick = function () { SoundFX.click(); createOnlineRoom(); };
