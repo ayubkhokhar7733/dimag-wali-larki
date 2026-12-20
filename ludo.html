@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ludo Star Style | Apni Games</title>
+  <title>Ludo Star | Apni Games</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
       --red: #e53935;
@@ -74,9 +76,62 @@
 
     .mode-row {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .lobby-card {
+      background: #fffbeb;
+      color: #0f172a;
+      border-radius: 16px;
+      border: 2px solid #fbbf24;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
+
+    .lobby-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .lobby-row input {
+      flex: 1;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-align: center;
+      font-weight: 800;
+      padding: 9px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      font-size: 15px;
+    }
+
+    .lbtn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .lbtn-gold { background: linear-gradient(180deg, #fde68a, #f59e0b); color: #1c1917; }
+    .lbtn-green { background: #16a34a; color: #fff; }
+    .lbtn-wa { background: #25d366; color: #022c22; }
+    .lbtn-dark { background: #0f172a; color: #fcd34d; }
+
+    .conn-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .conn-tag.ok { background: #dcfce7; color: #166534; }
 
     .mode-btn {
       padding: 8px;
@@ -539,8 +594,33 @@
         <input id="inp-player-name" type="text" maxlength="16" placeholder="Your name (e.g. Ayub)" />
       </div>
       <div class="mode-row">
-        <button type="button" class="mode-btn active" data-mode="bots">1 Player vs 3 Bots</button>
-        <button type="button" class="mode-btn" data-mode="pass">Pass &amp; Play (4 Players)</button>
+        <button type="button" class="mode-btn active" data-mode="bots">1v3 Bots</button>
+        <button type="button" class="mode-btn" data-mode="pass">Pass &amp; Play</button>
+        <button type="button" class="mode-btn" data-mode="online">🌐 Online</button>
+      </div>
+
+      <div id="online-panel" class="lobby-card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:13px;">Online Multiplayer (2-4 Players)</strong>
+          <span id="ludo-conn" class="conn-tag">Offline</span>
+        </div>
+        <div id="online-actions" style="display:flex; flex-direction:column; gap:8px;">
+          <button id="btn-ludo-create" type="button" class="lbtn lbtn-gold">👑 Create Online Room</button>
+          <div class="lobby-row">
+            <input id="inp-ludo-code" type="text" maxlength="4" placeholder="CODE" />
+            <button id="btn-ludo-join" type="button" class="lbtn lbtn-green">Join</button>
+          </div>
+        </div>
+        <div id="online-lobby" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; color:#fcd34d; padding:8px 12px; border-radius:10px;">
+            <span style="font-size:12px;">Room Code:</span>
+            <strong id="ludo-room-code" style="font-size:20px; letter-spacing:4px;">----</strong>
+          </div>
+          <div id="ludo-lobby-players" style="font-size:12px; font-weight:700; color:#334155;"></div>
+          <button id="btn-ludo-wa" type="button" class="lbtn lbtn-wa">💬 Share Invite on WhatsApp</button>
+          <button id="btn-ludo-start" type="button" class="lbtn lbtn-gold hidden">🚀 Start Online Game</button>
+          <div id="ludo-wait-msg" class="hidden" style="text-align:center; font-size:12px; font-weight:700; color:#0f766e;">⏳ Waiting for Admin to start...</div>
+        </div>
       </div>
 
       <div id="winner-banner" class="winner-banner hidden"></div>
@@ -841,7 +921,7 @@
             var rc = getCoord(p, t);
             var cell = cells[rc[0]][rc[1]];
             var tok = document.createElement('div');
-            var isMovable = (p === state.turn && movable.indexOf(t) !== -1 && (state.mode === 'pass' || p === 0));
+            var isMovable = (p === state.turn && movable.indexOf(t) !== -1 && (state.mode === 'pass' || (state.mode === 'bots' && p === 0) || (state.mode === 'online' && p === state.mySlot && state.onlineStarted)));
             tok.className = 'token ' + PLAYERS[p].id + (isMovable ? ' movable' : '');
             if (isMovable) {
               (function (tokIdx) {
@@ -863,8 +943,9 @@
           if (yEl) yEl.classList.toggle('active-yard', y === state.turn && !state.gameOver);
         }
 
+        var isMine = (state.mode !== 'online') || (state.turn === state.mySlot);
         var btnDice = document.getElementById('btn-dice');
-        btnDice.disabled = state.gameOver || state.rolled || (state.mode === 'bots' && state.turn !== 0);
+        btnDice.disabled = state.gameOver || state.rolled || (state.mode === 'bots' && state.turn !== 0) || (state.mode === 'online' && (!state.onlineStarted || !isMine));
         renderDiceFace(state.dice || 6);
 
         var grid = document.getElementById('scores-grid');
@@ -893,16 +974,19 @@
       function nextTurn() {
         if (state.gameOver) return;
         state.rolled = false;
-        state.turn = (state.turn + 1) % 4;
+        var activeCount = state.mode === 'online' ? Math.max(2, state.onlinePlayers.length) : 4;
+        state.turn = (state.turn + 1) % activeCount;
         setStatus('Tap dice to roll');
         renderUI();
         if (state.mode === 'bots' && state.turn !== 0) {
           setTimeout(rollDice, 700);
         }
+        if (state.mode === 'online') syncOnlineState();
       }
 
       function rollDice() {
         if (state.gameOver || state.rolled) return;
+        if (state.mode === 'online' && (!state.onlineStarted || state.turn !== state.mySlot)) return;
         Sound.roll();
         var btn = document.getElementById('btn-dice');
         btn.classList.add('rolling');
@@ -920,6 +1004,7 @@
           if (!movable.length) {
             setStatus('Rolled ' + val + ' - no move');
             renderUI();
+            if (state.mode === 'online') syncOnlineState();
             setTimeout(nextTurn, 900);
             return;
           }
@@ -936,6 +1021,7 @@
           } else {
             setStatus('Rolled ' + val + ' - tap a token');
             renderUI();
+            if (state.mode === 'online') syncOnlineState();
           }
         }, 350);
       }
@@ -981,6 +1067,7 @@
           wb.classList.remove('hidden');
           setStatus('Game Over!');
           renderUI();
+          if (state.mode === 'online') syncOnlineState();
           return;
         }
 
@@ -988,6 +1075,7 @@
           state.rolled = false;
           setStatus(captured ? 'Captured! Extra turn!' : (newPos === 57 ? 'Home! Extra turn!' : 'Rolled 6! Extra turn!'));
           renderUI();
+          if (state.mode === 'online') syncOnlineState();
           if (state.mode === 'bots' && state.turn !== 0) {
             setTimeout(rollDice, 700);
           }
@@ -1035,9 +1123,13 @@
       function sendChat(text) {
         var t = (text || '').trim();
         if (!t) return;
-        chatMsgs.push({ name: PLAYERS[0].name, text: t, mine: true });
+        var myName = (state.mode === 'online' && state.onlinePlayers[state.mySlot]) ? state.onlinePlayers[state.mySlot].name : PLAYERS[0].name;
+        chatMsgs.push({ name: myName, text: t, mine: true });
         document.getElementById('inp-chat').value = '';
         renderChat();
+        if (state.mode === 'online' && ludoChatRef) {
+          ludoChatRef.push({ senderId: myLudoId, name: myName, text: t }).catch(function () {});
+        }
       }
 
       document.getElementById('btn-chat').onclick = function () {
@@ -1072,20 +1164,192 @@
       document.getElementById('btn-dice').onclick = rollDice;
       document.getElementById('btn-reset').onclick = resetGame;
 
+      /* ============================================================
+         ONLINE MULTIPLAYER (Firebase RTDB - game-apni)
+      ============================================================ */
+      var FB_CFG = {
+        apiKey: 'AIzaSyDsU7f0Afu1GpWXZVIG_sZGdZmYA-BRYxE',
+        authDomain: 'game-apni.firebaseapp.com',
+        databaseURL: 'https://game-apni-default-rtdb.firebaseio.com',
+        projectId: 'game-apni',
+        storageBucket: 'game-apni.firebasestorage.app',
+        messagingSenderId: '644237134932',
+        appId: '1:644237134932:web:02793b5f18d002c80ef1c1',
+        measurementId: 'G-FMVMSX1X97'
+      };
+      var myLudoId = 'lp_' + Math.random().toString(36).substring(2, 8);
+      var ludoDb = null, ludoRoomRef = null, ludoChatRef = null;
+      state.mySlot = 0;
+      state.isHost = false;
+      state.roomCode = '';
+      state.onlinePlayers = [];
+      state.onlineStarted = false;
+
+      function ensureLudoDb() {
+        if (ludoDb) return ludoDb;
+        if (typeof firebase === 'undefined') return null;
+        if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
+        ludoDb = firebase.database();
+        return ludoDb;
+      }
+
+      function syncOnlineState() {
+        if (!ludoRoomRef) return;
+        ludoRoomRef.child('state').set({
+          turn: state.turn,
+          dice: state.dice,
+          rolled: state.rolled,
+          gameOver: state.gameOver,
+          tokens: state.tokens,
+          started: state.onlineStarted,
+          status: document.getElementById('status-msg').textContent
+        }).catch(function () {});
+      }
+
+      function renderOnlineLobby() {
+        document.getElementById('ludo-room-code').textContent = state.roomCode || '----';
+        var el = document.getElementById('ludo-lobby-players');
+        var names = [];
+        for (var i = 0; i < state.onlinePlayers.length; i++) {
+          var p = state.onlinePlayers[i];
+          names.push((i + 1) + '. ' + p.name + ' (' + PLAYERS[i].name + (i === 0 ? ' - Admin' : '') + ')');
+          PLAYERS[i].name = p.name;
+        }
+        el.innerHTML = names.length ? names.join('<br>') : 'Waiting for players...';
+        document.getElementById('btn-ludo-start').classList.toggle('hidden', !state.isHost || state.onlineStarted);
+        document.getElementById('ludo-wait-msg').classList.toggle('hidden', state.isHost || state.onlineStarted);
+      }
+
+      function attachRoomListeners(code) {
+        var db = ensureLudoDb();
+        if (!db) return;
+        if (ludoRoomRef) ludoRoomRef.off();
+        if (ludoChatRef) ludoChatRef.off();
+        ludoRoomRef = db.ref('ludo_rooms/' + code);
+        ludoChatRef = ludoRoomRef.child('chat');
+
+        db.ref('.info/connected').on('value', function (s) {
+          var tag = document.getElementById('ludo-conn');
+          tag.textContent = s.val() === true ? '● Connected' : 'Reconnecting...';
+          tag.className = 'conn-tag' + (s.val() === true ? ' ok' : '');
+        });
+
+        ludoRoomRef.child('players').on('value', function (snap) {
+          var val = snap.val();
+          state.onlinePlayers = val ? Object.keys(val).map(function (k) { return val[k]; }) : [];
+          for (var i = 0; i < state.onlinePlayers.length; i++) {
+            if (state.onlinePlayers[i].id === myLudoId) state.mySlot = i;
+          }
+          renderOnlineLobby();
+          renderUI();
+        });
+
+        ludoRoomRef.child('state').on('value', function (snap) {
+          var st = snap.val();
+          if (!st) return;
+          state.turn = st.turn || 0;
+          state.dice = st.dice || 6;
+          state.rolled = !!st.rolled;
+          state.gameOver = !!st.gameOver;
+          state.onlineStarted = !!st.started;
+          if (st.tokens) state.tokens = st.tokens;
+          if (st.status) setStatus(st.status);
+          renderOnlineLobby();
+          renderUI();
+        });
+
+        ludoChatRef.on('child_added', function (snap) {
+          var m = snap.val();
+          if (!m || m.senderId === myLudoId) return;
+          chatMsgs.push({ name: m.name, text: m.text, mine: false });
+          renderChat();
+        });
+      }
+
+      function createLudoRoom() {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var code = '';
+        for (var i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+        state.roomCode = code;
+        state.isHost = true;
+        state.mySlot = 0;
+        state.onlineStarted = false;
+        var myName = (document.getElementById('inp-player-name').value || '').trim() || 'Admin';
+        var db = ensureLudoDb();
+        if (!db) return;
+        db.ref('ludo_rooms/' + code).set({
+          players: { p0: { id: myLudoId, name: myName } },
+          state: { turn: 0, dice: 6, rolled: false, gameOver: false, started: false, tokens: state.tokens, status: 'Waiting for players...' }
+        }).then(function () {
+          document.getElementById('online-actions').classList.add('hidden');
+          document.getElementById('online-lobby').classList.remove('hidden');
+          attachRoomListeners(code);
+        });
+      }
+
+      function joinLudoRoom() {
+        var code = (document.getElementById('inp-ludo-code').value || '').trim().toUpperCase();
+        if (code.length !== 4) return;
+        state.roomCode = code;
+        state.isHost = false;
+        var myName = (document.getElementById('inp-player-name').value || '').trim() || 'Player';
+        var db = ensureLudoDb();
+        if (!db) return;
+        db.ref('ludo_rooms/' + code + '/players').once('value').then(function (snap) {
+          var existing = snap.val() || {};
+          var count = Object.keys(existing).length;
+          if (count >= 4) { alert('Room is full!'); return; }
+          var key = 'p' + count;
+          state.mySlot = count;
+          db.ref('ludo_rooms/' + code + '/players/' + key).set({ id: myLudoId, name: myName }).then(function () {
+            document.getElementById('online-actions').classList.add('hidden');
+            document.getElementById('online-lobby').classList.remove('hidden');
+            attachRoomListeners(code);
+          });
+        });
+      }
+
+      document.getElementById('btn-ludo-create').onclick = createLudoRoom;
+      document.getElementById('btn-ludo-join').onclick = joinLudoRoom;
+      document.getElementById('btn-ludo-start').onclick = function () {
+        if (!state.isHost || state.onlinePlayers.length < 2) { alert('Need at least 2 players!'); return; }
+        state.onlineStarted = true;
+        state.turn = 0;
+        state.rolled = false;
+        setStatus('Tap dice to roll');
+        syncOnlineState();
+      };
+      document.getElementById('btn-ludo-wa').onclick = function () {
+        var url = window.location.origin + window.location.pathname + '?room=' + encodeURIComponent(state.roomCode);
+        var text = 'Join my Ludo game! 🎲\nRoom Code: ' + state.roomCode + '\nLink: ' + url;
+        window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+      };
+
       var modeBtns = document.querySelectorAll('.mode-btn');
       for (var m = 0; m < modeBtns.length; m++) {
         modeBtns[m].onclick = function () {
           for (var j = 0; j < modeBtns.length; j++) modeBtns[j].classList.remove('active');
           this.classList.add('active');
           state.mode = this.getAttribute('data-mode');
-          resetGame();
+          document.getElementById('online-panel').classList.toggle('hidden', state.mode !== 'online');
+          if (state.mode !== 'online') resetGame();
+          else renderUI();
         };
       }
 
-      // Restore saved name
+      // Restore saved name & auto-fill ?room=XXXX from WhatsApp invite
       try {
         var saved = window.localStorage.getItem('dwl_name');
         if (saved) document.getElementById('inp-player-name').value = saved;
+        var urlRoom = new URLSearchParams(window.location.search).get('room');
+        if (urlRoom) {
+          document.getElementById('inp-ludo-code').value = urlRoom.toUpperCase().slice(0, 4);
+          state.mode = 'online';
+          for (var mb = 0; mb < modeBtns.length; mb++) {
+            modeBtns[mb].classList.toggle('active', modeBtns[mb].getAttribute('data-mode') === 'online');
+          }
+          document.getElementById('online-panel').classList.remove('hidden');
+        }
       } catch (e) {}
 
       applyNames();
