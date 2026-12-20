@@ -332,7 +332,38 @@
     }
 
     .chat-action-btn:active { transform: scale(0.92); }
-    .chat-action-btn.recording { background: #e11d48; color: #fff; animation: pulseGold 1s infinite; }
+    .chat-action-btn.recording {
+      background: #e11d48 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.75);
+      animation: pulseRed 1s infinite;
+    }
+
+    .chat-rec-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(225, 29, 72, 0.22);
+      border-top: 1px solid rgba(225, 29, 72, 0.55);
+      color: #fecdd3;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f43f5e;
+      animation: pulseRed 0.9s infinite;
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.75); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+    }
 
     .chat-emotes {
       display: flex;
@@ -1301,6 +1332,10 @@
         <button type="button" class="emote-btn">👍</button>
         <button type="button" class="emote-btn">🤔</button>
         <button type="button" class="emote-btn">😜</button>
+      </div>
+      <div id="chat-rec-status" class="chat-rec-status hidden">
+        <span class="rec-dot"></span>
+        <span id="chat-rec-text">Recording... 0s</span>
       </div>
       <div class="chat-input-bar">
         <input id="inp-chat-msg" type="text" maxlength="200" placeholder="پیغام لکھیں..." style="border-radius:999px; padding:10px 16px;" />
@@ -2682,16 +2717,28 @@
         box.scrollTop = box.scrollHeight;
       }
 
+      var recInterval = null;
+      var recSeconds = 0;
+
       function updateChatActionBtn() {
         var btn = $('btn-chat-action');
+        var bar = $('chat-rec-status');
         if (!btn) return;
-        if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+        var isRec = state.mediaRecorder && state.mediaRecorder.state === 'recording';
+        if (isRec) {
           btn.textContent = '■';
           btn.classList.add('recording');
+          if (bar) bar.classList.remove('hidden');
           return;
         }
         btn.classList.remove('recording');
+        if (bar) bar.classList.add('hidden');
         btn.textContent = $('inp-chat-msg').value.trim() ? '➤' : '🎤';
+      }
+
+      function stopRecTimer() {
+        if (recInterval) { clearInterval(recInterval); recInterval = null; }
+        recSeconds = 0;
       }
 
       function sendChatText() {
@@ -2730,6 +2777,7 @@
           };
           mr.onstop = function () {
             state.mediaRecorder = null;
+            stopRecTimer();
             updateChatActionBtn();
             if (state.recTimeout) { clearTimeout(state.recTimeout); state.recTimeout = null; }
             stream.getTracks().forEach(function (tr) { tr.stop(); });
@@ -2748,6 +2796,14 @@
             reader.readAsDataURL(blob);
           };
           mr.start();
+          recSeconds = 0;
+          if ($('chat-rec-text')) $('chat-rec-text').textContent = (state.uiLang === 'ur' ? 'ریکارڈنگ... ' : 'Recording... ') + '0s / 8s';
+          stopRecTimer();
+          recInterval = setInterval(function () {
+            recSeconds++;
+            if ($('chat-rec-text')) $('chat-rec-text').textContent = (state.uiLang === 'ur' ? 'ریکارڈنگ... ' : 'Recording... ') + recSeconds + 's / 8s';
+          }, 1000);
+          updateChatActionBtn();
           state.recTimeout = setTimeout(function () {
             if (mr.state === 'recording') mr.stop();
           }, 8000);
