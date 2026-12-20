@@ -137,6 +137,185 @@
       flex-shrink: 0;
     }
 
+    .chat-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #e11d48;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Answer Approve / Reject / Challenge Controls */
+    .ans-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .act-btn {
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #064e3b;
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .act-btn:active { transform: scale(0.92); }
+    .act-btn.approve-active { background: #10b981; color: #fff; border-color: #059669; }
+    .act-btn.reject-active { background: #e11d48; color: #fff; border-color: #be123c; }
+    .act-btn.challenge-active { background: #f59e0b; color: #1c1917; border-color: #d97706; }
+
+    .ans-row.challenged {
+      background: rgba(245, 158, 11, 0.14);
+      border-radius: 8px;
+      padding: 6px;
+      margin: 2px -6px;
+    }
+
+    .challenge-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: #b45309;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* In-Game Chat Drawer */
+    .chat-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(1, 28, 22, 0.65);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+
+    .chat-sheet {
+      width: 100%;
+      max-width: 430px;
+      height: 70dvh;
+      background: #022c22;
+      border-top: 2px solid #fbbf24;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(6, 78, 59, 0.9);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-msg {
+      max-width: 85%;
+      padding: 8px 11px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: #fffbeb;
+      color: #022c22;
+      align-self: flex-start;
+      word-break: break-word;
+    }
+
+    .chat-msg.mine {
+      background: #d1fae5;
+      align-self: flex-end;
+    }
+
+    .chat-msg.system {
+      align-self: center;
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      max-width: 96%;
+      text-align: center;
+    }
+
+    .chat-meta {
+      font-size: 10px;
+      font-weight: 800;
+      color: #065f46;
+      margin-bottom: 2px;
+    }
+
+    .chat-msg audio {
+      width: 210px;
+      max-width: 100%;
+      height: 34px;
+      margin-top: 4px;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      background: rgba(6, 78, 59, 0.95);
+      border-top: 1px solid rgba(251, 191, 36, 0.28);
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      font-size: 15px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid #10b981;
+      background: #fff;
+      color: #022c22;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .chat-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chat-mic-btn { background: #f59e0b; color: #1c1917; }
+    .chat-mic-btn.recording { background: #e11d48; color: #fff; animation: pulseGold 1s infinite; }
+    .chat-send-btn { background: #10b981; color: #fff; font-weight: 800; }
+
     .icon-btn {
       height: 34px;
       min-width: 34px;
@@ -789,6 +968,10 @@
         <span id="hdr-title" class="brand-title">دماغ والی لڑکی</span>
       </div>
       <div class="header-actions">
+        <button id="btn-chat-toggle" type="button" class="icon-btn" style="position:relative;" aria-label="Chat">
+          <span>💬</span>
+          <span id="chat-badge" class="chat-badge hidden">0</span>
+        </button>
         <button id="btn-lang" type="button" class="icon-btn font-en">EN</button>
         <button id="btn-sound" type="button" class="icon-btn" aria-label="Toggle Sound">🔊</button>
       </div>
@@ -1047,6 +1230,25 @@
     </div>
   </div>
 
+  <!-- CHAT & VOICE MESSAGE DRAWER -->
+  <div id="chat-backdrop" class="chat-backdrop hidden">
+    <div class="chat-sheet">
+      <div class="chat-header">
+        <div>
+          <div id="chat-title" style="font-weight:800; color:#fcd34d; font-size:14px;">💬 گیم چیٹ</div>
+          <div id="chat-sub" style="font-size:10px; color:#a7f3d0;">صرف اس گیم تک — گیم ختم ہونے پر حذف</div>
+        </div>
+        <button id="btn-chat-close" type="button" class="icon-btn" style="height:30px;">✕</button>
+      </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <div class="chat-input-bar">
+        <button id="btn-chat-mic" type="button" class="chat-icon-btn chat-mic-btn" title="Voice message">🎤</button>
+        <input id="inp-chat-msg" type="text" maxlength="200" placeholder="پیغام لکھیں..." />
+        <button id="btn-chat-send" type="button" class="chat-icon-btn chat-send-btn" title="Send">➤</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -1188,6 +1390,16 @@
           ptsEmpty: '0 خالی',
           ptsWrong: '0 غلط حرف',
           ptsInvalid: '0 غلط لفظ',
+          ptsRejected: '0 مسترد',
+          chatTitle: '💬 گیم چیٹ',
+          chatSub: 'صرف اس گیم تک — گیم ختم ہونے پر حذف',
+          chatPh: 'پیغام لکھیں...',
+          chatEmpty: 'ابھی کوئی پیغام نہیں۔ گفتگو شروع کریں یا وائس بھیجیں!',
+          challengeBtn: '🚩',
+          challengedBy: function (list) { return 'چیلنج از: ' + list; },
+          challengedChat: function (who, target, word) { return '🚩 ' + who + ' نے ' + target + ' کے جواب "' + word + '" کو چیلنج کیا!'; },
+          micErr: 'مائیک کی اجازت نہیں ملی یا براؤزر سپورٹ نہیں کرتا۔',
+          micRecording: 'ریکارڈنگ... روکنے کے لیے دوبارہ دبائیں (زیادہ سے زیادہ 8s)',
           errName: 'براہِ کرم اپنا نام لکھیں!',
           errCode: '4 حروف کا روم کوڈ لکھیں!',
           errMinPlayers: 'آن لائن گیم کے لیے کم از کم 2 کھلاڑی ضروری ہیں!',
@@ -1258,6 +1470,16 @@
           ptsEmpty: '0 Empty',
           ptsWrong: '0 Wrong Letter',
           ptsInvalid: '0 Invalid',
+          ptsRejected: '0 Rejected',
+          chatTitle: '💬 Game Chat',
+          chatSub: 'Game-only history - deleted after game',
+          chatPh: 'Type a message...',
+          chatEmpty: 'No messages yet. Say hi or send a voice note!',
+          challengeBtn: '🚩',
+          challengedBy: function (list) { return 'Challenged by: ' + list; },
+          challengedChat: function (who, target, word) { return '🚩 ' + who + ' challenged ' + target + "'s answer \"" + word + '"!'; },
+          micErr: 'Microphone access denied or not supported in this browser.',
+          micRecording: 'Recording... tap again to send (max 8s)',
           errName: 'Please enter your name first!',
           errCode: 'Please enter a 4-character room code!',
           errMinPlayers: 'At least 2 players are needed to start online!',
@@ -1425,7 +1647,15 @@
         connected: false,
         joinedAck: false,
         roundSubmissions: {},
-        revealPendingTimer: null
+        revealPendingTimer: null,
+        lastScoredRes: null,
+        lastReasonMsg: '',
+        preRoundScores: {},
+        chatMessages: [],
+        chatUnread: 0,
+        chatOpen: false,
+        mediaRecorder: null,
+        recTimeout: null
       };
 
       function $(id) { return document.getElementById(id); }
@@ -1661,9 +1891,26 @@
         else if (type === 'REVEAL_ROUND') {
           if (state.isHost) return;
           state.players = d.players;
+          state.lastScoredRes = d.scoredRes;
+          state.lastReasonMsg = d.reasonMsg;
           $('ov-stopped').classList.add('hidden');
           renderReveal(d.scoredRes, d.reasonMsg);
           showScreen('screen-reveal');
+        }
+        else if (type === 'SCORE_UPDATE') {
+          if (state.isHost) return;
+          state.players = d.players;
+          state.lastScoredRes = d.scoredRes;
+          renderReveal(d.scoredRes, state.lastReasonMsg);
+        }
+        else if (type === 'CHALLENGE_ANSWER') {
+          applyChallengeLocal(d.cat, d.targetId, d.challengerName, d.word, d.targetName, false);
+        }
+        else if (type === 'CHAT_MSG') {
+          appendChatMessage(d.senderId, d.senderName, d.avatar, d.text, null, false);
+        }
+        else if (type === 'VOICE_MSG') {
+          appendChatMessage(d.senderId, d.senderName, d.avatar, '', d.audioData, false);
         }
         else if (type === 'SHOW_PODIUM') {
           if (state.isHost) return;
@@ -1741,9 +1988,13 @@
         $('txt-share-win-wa').textContent = t('shareWinWa');
         $('txt-play-again').textContent = t('playAgain');
         $('txt-pod-home').textContent = t('podHome');
+        $('chat-title').textContent = t('chatTitle');
+        $('chat-sub').textContent = t('chatSub');
+        $('inp-chat-msg').placeholder = t('chatPh');
 
         if (!$('screen-lobby').classList.contains('hidden')) renderLobby();
         if (!$('screen-podium').classList.contains('hidden')) drawWinCard();
+        if (state.chatOpen) renderChatMessages();
       }
 
       function renderAvatars() {
@@ -2092,14 +2343,18 @@
       }
 
       function finalizeOnlineRoundHost() {
+        state.preRoundScores = {};
         for (var i = 0; i < state.players.length; i++) {
           var p = state.players[i];
+          state.preRoundScores[p.id] = p.score;
           p.answers = state.roundSubmissions[p.id] || { location: '', thing: '', animal: '', place: '' };
         }
         var scored = scoreRound(state.players, state.currentLetter, state.gameLang);
         for (var j = 0; j < state.players.length; j++) {
-          state.players[j].score += scored.totals[state.players[j].id];
+          state.players[j].score = state.preRoundScores[state.players[j].id] + scored.totals[state.players[j].id];
         }
+        state.lastScoredRes = scored.res;
+        state.lastReasonMsg = lastStopReasonMsg;
 
         sendRoomMsg('REVEAL_ROUND', {
           players: state.players,
@@ -2154,13 +2409,19 @@
         lockInputs();
         state.players[0].answers = readInputs();
 
+        state.preRoundScores = {};
+        for (var s = 0; s < state.players.length; s++) {
+          state.preRoundScores[state.players[s].id] = state.players[s].score;
+        }
         var scored = scoreRound(state.players, state.currentLetter, state.gameLang);
         for (var i = 0; i < state.players.length; i++) {
-          state.players[i].score += scored.totals[state.players[i].id];
+          state.players[i].score = state.preRoundScores[state.players[i].id] + scored.totals[state.players[i].id];
         }
+        state.lastScoredRes = scored.res;
 
         SoundFX.buzzer();
         var msg = t('stopByPlayer', stopperName, state.elapsedSec);
+        state.lastReasonMsg = msg;
         $('stop-title').textContent = t('stopTitle');
         $('stop-desc').textContent = msg;
         $('ov-stopped').classList.remove('hidden');
@@ -2170,6 +2431,211 @@
           renderReveal(scored.res, msg);
           showScreen('screen-reveal');
         }, 2000);
+      }
+
+      /* ============================================================
+         ADMIN APPROVE/REJECT & CHALLENGE + RECALCULATE
+      ============================================================ */
+      function recalcFromOverrides() {
+        var res = state.lastScoredRes;
+        if (!res) return;
+        var totals = {};
+        for (var p = 0; p < state.players.length; p++) totals[state.players[p].id] = 0;
+
+        for (var c = 0; c < CATS.length; c++) {
+          var cat = CATS[c];
+          var counts = {};
+          for (var i = 0; i < state.players.length; i++) {
+            var entry = res[cat][state.players[i].id];
+            if (entry && entry.raw && entry.valid && !entry.rejected) {
+              counts[entry.norm] = (counts[entry.norm] || 0) + 1;
+            }
+          }
+          for (var j = 0; j < state.players.length; j++) {
+            var pid = state.players[j].id;
+            var e = res[cat][pid];
+            if (!e || !e.raw) { e.pts = 0; e.badge = 'empty'; continue; }
+            if (e.rejected) { e.pts = 0; e.badge = 'rejected'; continue; }
+            if (!e.valid) { e.pts = 0; e.badge = e.reason; continue; }
+            if (counts[e.norm] > 1) { e.pts = 5; e.badge = 'dup'; }
+            else { e.pts = 10; e.badge = 'unique'; }
+            totals[pid] += e.pts;
+          }
+        }
+
+        for (var k = 0; k < state.players.length; k++) {
+          var pl = state.players[k];
+          var base = state.preRoundScores[pl.id];
+          if (typeof base === 'number') pl.score = base + totals[pl.id];
+        }
+      }
+
+      function toggleApproveReject(cat, targetId, makeValid) {
+        if (!state.isHost && state.mode === 'online') return;
+        var entry = state.lastScoredRes && state.lastScoredRes[cat] && state.lastScoredRes[cat][targetId];
+        if (!entry || !entry.raw) return;
+        if (makeValid) {
+          entry.valid = true;
+          entry.rejected = false;
+        } else {
+          entry.rejected = true;
+        }
+        recalcFromOverrides();
+        if (state.mode === 'online') {
+          sendRoomMsg('SCORE_UPDATE', { players: state.players, scoredRes: state.lastScoredRes });
+        }
+        SoundFX.click();
+        renderReveal(state.lastScoredRes, state.lastReasonMsg);
+      }
+
+      function applyChallengeLocal(cat, targetId, challengerName, word, targetName, broadcast) {
+        var entry = state.lastScoredRes && state.lastScoredRes[cat] && state.lastScoredRes[cat][targetId];
+        if (entry) {
+          if (!entry.challengedBy) entry.challengedBy = [];
+          if (entry.challengedBy.indexOf(challengerName) === -1) {
+            entry.challengedBy.push(challengerName);
+          }
+        }
+        appendChatMessage('system', 'System', '🚩', t('challengedChat', challengerName, targetName, word), null, true);
+        if (broadcast && state.mode === 'online') {
+          sendRoomMsg('CHALLENGE_ANSWER', {
+            cat: cat, targetId: targetId, challengerName: challengerName, word: word, targetName: targetName
+          });
+        }
+        if (state.lastScoredRes && !$('screen-reveal').classList.contains('hidden')) {
+          renderReveal(state.lastScoredRes, state.lastReasonMsg);
+        }
+      }
+
+      /* ============================================================
+         EPHEMERAL CHAT & VOICE MESSAGE BOX (GAME-TO-GAME)
+      ============================================================ */
+      function clearChatHistory() {
+        state.chatMessages = [];
+        state.chatUnread = 0;
+        updateChatBadge();
+        renderChatMessages();
+      }
+
+      function updateChatBadge() {
+        var b = $('chat-badge');
+        if (state.chatUnread > 0 && !state.chatOpen) {
+          b.textContent = state.chatUnread > 9 ? '9+' : String(state.chatUnread);
+          b.classList.remove('hidden');
+        } else {
+          b.classList.add('hidden');
+        }
+      }
+
+      function appendChatMessage(senderId, senderName, avatar, text, audioData, isSystem) {
+        state.chatMessages.push({
+          senderId: senderId,
+          senderName: senderName,
+          avatar: avatar || '💬',
+          text: text || '',
+          audioData: audioData || null,
+          isSystem: !!isSystem
+        });
+        if (!state.chatOpen) {
+          state.chatUnread++;
+          updateChatBadge();
+        }
+        renderChatMessages();
+      }
+
+      function renderChatMessages() {
+        var box = $('chat-messages');
+        if (!box) return;
+        box.innerHTML = '';
+        if (!state.chatMessages.length) {
+          var emp = document.createElement('div');
+          emp.className = 'chat-msg system';
+          emp.textContent = t('chatEmpty');
+          box.appendChild(emp);
+          return;
+        }
+        for (var i = 0; i < state.chatMessages.length; i++) {
+          var m = state.chatMessages[i];
+          var div = document.createElement('div');
+          if (m.isSystem) {
+            div.className = 'chat-msg system';
+            div.textContent = m.text;
+          } else {
+            div.className = 'chat-msg' + (m.senderId === myId ? ' mine' : '');
+            var html = '<div class="chat-meta">' + m.avatar + ' ' + m.senderName + '</div>';
+            if (m.text) {
+              var safeText = m.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+              html += '<div>' + safeText + '</div>';
+            }
+            if (m.audioData) {
+              html += '<audio controls preload="metadata" src="' + m.audioData + '"></audio>';
+            }
+            div.innerHTML = html;
+          }
+          box.appendChild(div);
+        }
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function sendChatText() {
+        var inp = $('inp-chat-msg');
+        var text = inp.value.trim();
+        if (!text) return;
+        inp.value = '';
+        var me = findPlayer(myId);
+        var myName = (me && me.name) || $('inp-name').value.trim() || 'Player';
+        var myAv = (me && me.avatar) || state.avatar;
+        appendChatMessage(myId, myName, myAv, text, null, false);
+        if (state.mode === 'online') {
+          sendRoomMsg('CHAT_MSG', { senderId: myId, senderName: myName, avatar: myAv, text: text });
+        }
+      }
+
+      function toggleVoiceRecord() {
+        var btn = $('btn-chat-mic');
+        if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+          state.mediaRecorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          showToast(t('micErr'), true);
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          var chunks = [];
+          var mr = new MediaRecorder(stream);
+          state.mediaRecorder = mr;
+          btn.classList.add('recording');
+          showToast(t('micRecording'));
+
+          mr.ondataavailable = function (ev) {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          mr.onstop = function () {
+            btn.classList.remove('recording');
+            if (state.recTimeout) { clearTimeout(state.recTimeout); state.recTimeout = null; }
+            stream.getTracks().forEach(function (tr) { tr.stop(); });
+            var blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+            var reader = new FileReader();
+            reader.onloadend = function () {
+              var dataUrl = reader.result;
+              var me = findPlayer(myId);
+              var myName = (me && me.name) || $('inp-name').value.trim() || 'Player';
+              var myAv = (me && me.avatar) || state.avatar;
+              appendChatMessage(myId, myName, myAv, '', dataUrl, false);
+              if (state.mode === 'online') {
+                sendRoomMsg('VOICE_MSG', { senderId: myId, senderName: myName, avatar: myAv, audioData: dataUrl });
+              }
+            };
+            reader.readAsDataURL(blob);
+          };
+          mr.start();
+          state.recTimeout = setTimeout(function () {
+            if (mr.state === 'recording') mr.stop();
+          }, 8000);
+        }).catch(function () {
+          showToast(t('micErr'), true);
+        });
       }
 
       /* ============================================================
@@ -2205,19 +2671,61 @@
             else if (r.badge === 'dup') { pillClass = 'pill-5'; pillText = t('pts5'); }
             else if (r.badge === 'empty') { pillClass = 'pill-empty'; pillText = t('ptsEmpty'); }
             else if (r.badge === 'wrong') { pillClass = 'pill-0'; pillText = t('ptsWrong'); }
+            else if (r.badge === 'rejected') { pillClass = 'pill-0'; pillText = t('ptsRejected'); }
+
+            var isChallenged = r.challengedBy && r.challengedBy.length > 0;
+            var chHtml = isChallenged
+              ? '<span class="challenge-tag">' + t('challengedBy', r.challengedBy.join(', ')) + '</span>'
+              : '';
+
+            var actionsHtml = '';
+            if (r.raw) {
+              var isAdmin = (state.mode === 'bots' || state.isHost);
+              var isApproved = (r.valid && !r.rejected);
+              if (isAdmin) {
+                actionsHtml +=
+                  '<button type="button" class="act-btn ' + (isApproved ? 'approve-active' : '') + '" data-act="approve" data-cat="' + cat.key + '" data-pid="' + p.id + '" title="Approve">✓</button>' +
+                  '<button type="button" class="act-btn ' + (!isApproved ? 'reject-active' : '') + '" data-act="reject" data-cat="' + cat.key + '" data-pid="' + p.id + '" title="Reject">✗</button>';
+              }
+              actionsHtml +=
+                '<button type="button" class="act-btn ' + (isChallenged ? 'challenge-active' : '') + '" data-act="challenge" data-cat="' + cat.key + '" data-pid="' + p.id + '" data-word="' + r.raw.replace(/"/g, '&quot;') + '" data-pname="' + p.name.replace(/"/g, '&quot;') + '" title="Challenge">' + t('challengeBtn') + '</button>';
+            }
 
             html +=
-              '<div class="ans-row">' +
-                '<div class="ans-player">' +
-                  '<span>' + p.avatar + '</span>' +
-                  '<span style="font-weight:700; color:#065f46;">' + p.name + ':</span>' +
-                  '<span class="ans-word">' + (r.raw || '—') + '</span>' +
+              '<div class="ans-row' + (isChallenged ? ' challenged' : '') + '">' +
+                '<div class="ans-player" style="flex-direction:column; align-items:flex-start;">' +
+                  '<div style="display:flex; align-items:center; gap:5px; width:100%;">' +
+                    '<span>' + p.avatar + '</span>' +
+                    '<span style="font-weight:700; color:#065f46;">' + p.name + ':</span>' +
+                    '<span class="ans-word">' + (r.raw || '—') + '</span>' +
+                  '</div>' +
+                  chHtml +
                 '</div>' +
-                '<span class="score-pill ' + pillClass + '">' + pillText + '</span>' +
+                '<div class="ans-actions">' +
+                  '<span class="score-pill ' + pillClass + '">' + pillText + '</span>' +
+                  actionsHtml +
+                '</div>' +
               '</div>';
           }
           card.innerHTML = html;
           wrap.appendChild(card);
+        }
+
+        // Bind Approve / Reject / Challenge buttons
+        var actBtns = wrap.querySelectorAll('[data-act]');
+        for (var a = 0; a < actBtns.length; a++) {
+          actBtns[a].onclick = function () {
+            var act = this.getAttribute('data-act');
+            var catKey = this.getAttribute('data-cat');
+            var pid = this.getAttribute('data-pid');
+            if (act === 'approve') toggleApproveReject(catKey, pid, true);
+            else if (act === 'reject') toggleApproveReject(catKey, pid, false);
+            else if (act === 'challenge') {
+              var me = findPlayer(myId);
+              var myName = (me && me.name) || 'Player';
+              applyChallengeLocal(catKey, pid, myName, this.getAttribute('data-word'), this.getAttribute('data-pname'), true);
+            }
+          };
         }
 
         var sb = $('reveal-sb');
@@ -2502,9 +3010,35 @@
 
         $('btn-leave-lobby').onclick = function () {
           SoundFX.click();
+          clearChatHistory();
           disconnectOnline();
           showScreen('screen-home');
         };
+
+        // Chat box events
+        $('btn-chat-toggle').onclick = function () {
+          SoundFX.click();
+          state.chatOpen = true;
+          state.chatUnread = 0;
+          updateChatBadge();
+          renderChatMessages();
+          $('chat-backdrop').classList.remove('hidden');
+        };
+        $('btn-chat-close').onclick = function () {
+          state.chatOpen = false;
+          $('chat-backdrop').classList.add('hidden');
+        };
+        $('chat-backdrop').onclick = function (e) {
+          if (e.target === $('chat-backdrop')) {
+            state.chatOpen = false;
+            $('chat-backdrop').classList.add('hidden');
+          }
+        };
+        $('btn-chat-send').onclick = function () { sendChatText(); };
+        $('inp-chat-msg').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); sendChatText(); }
+        });
+        $('btn-chat-mic').onclick = function () { toggleVoiceRecord(); };
 
         var gameInps = document.querySelectorAll('.game-inp');
         for (var g = 0; g < gameInps.length; g++) {
@@ -2561,6 +3095,7 @@
 
         $('btn-play-again').onclick = function () {
           SoundFX.click();
+          clearChatHistory();
           if (state.mode === 'bots') {
             startBotsMode();
           } else if (state.isHost) {
@@ -2574,6 +3109,7 @@
         $('btn-pod-home').onclick = function () {
           SoundFX.click();
           clearTimers();
+          clearChatHistory();
           disconnectOnline();
           showScreen('screen-home');
         };
