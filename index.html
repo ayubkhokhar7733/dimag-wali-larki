@@ -318,6 +318,28 @@
     .chat-mic-btn.recording { background: #e11d48; color: #fff; animation: pulseGold 1s infinite; }
     .chat-send-btn { background: #10b981; color: #fff; font-weight: 800; }
 
+    .chat-emotes {
+      display: flex;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(2, 44, 34, 0.96);
+      border-top: 1px solid rgba(251, 191, 36, 0.2);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .emote-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 10px;
+      font-size: 18px;
+      padding: 4px 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .emote-btn:active { transform: scale(0.9); background: rgba(251, 191, 36, 0.28); }
+
     .icon-btn {
       height: 34px;
       min-width: 34px;
@@ -1247,6 +1269,22 @@
         <button id="btn-chat-close" type="button" class="icon-btn" style="height:30px;">✕</button>
       </div>
       <div id="chat-messages" class="chat-messages"></div>
+      <div id="chat-emotes" class="chat-emotes">
+        <button type="button" class="emote-btn">😂</button>
+        <button type="button" class="emote-btn">🤣</button>
+        <button type="button" class="emote-btn">😍</button>
+        <button type="button" class="emote-btn">🔥</button>
+        <button type="button" class="emote-btn">👏</button>
+        <button type="button" class="emote-btn">👑</button>
+        <button type="button" class="emote-btn">😎</button>
+        <button type="button" class="emote-btn">😭</button>
+        <button type="button" class="emote-btn">🚩</button>
+        <button type="button" class="emote-btn">❤️</button>
+        <button type="button" class="emote-btn">🎉</button>
+        <button type="button" class="emote-btn">👍</button>
+        <button type="button" class="emote-btn">🤔</button>
+        <button type="button" class="emote-btn">😜</button>
+      </div>
       <div class="chat-input-bar">
         <button id="btn-chat-mic" type="button" class="chat-icon-btn chat-mic-btn" title="Voice message">🎤</button>
         <input id="inp-chat-msg" type="text" maxlength="200" placeholder="پیغام لکھیں..." />
@@ -1565,10 +1603,34 @@
         }
       };
 
+      var URDU_TO_EN_START = {
+        'ا': ['a','e','i','o','u'],
+        'ب': ['b'], 'پ': ['p'], 'ت': ['t'], 'ٹ': ['t'], 'ث': ['s'],
+        'ج': ['j'], 'چ': ['c'], 'ح': ['h'], 'خ': ['k'],
+        'د': ['d'], 'ڈ': ['d'], 'ذ': ['z'], 'ر': ['r'], 'ڑ': ['r'],
+        'ز': ['z'], 'ژ': ['z'], 'س': ['s'], 'ش': ['s'],
+        'ص': ['s'], 'ض': ['z'], 'ط': ['t'], 'ظ': ['z'],
+        'ع': ['a','e','i','o','u'], 'غ': ['g'], 'ف': ['f'],
+        'ق': ['q','k'], 'ک': ['k','c','q'], 'گ': ['g'],
+        'ل': ['l'], 'م': ['m'], 'ن': ['n'], 'و': ['w','v','o','u'],
+        'ہ': ['h'], 'ھ': ['h'], 'ی': ['y','i','e']
+      };
+
+      var EN_TO_URDU_START = {
+        'a': ['ا','ع'], 'b': ['ب'], 'c': ['ک','چ','س'], 'd': ['د','ڈ'],
+        'e': ['ا','ع','ی'], 'f': ['ف'], 'g': ['گ','غ'], 'h': ['ہ','ح','ھ'],
+        'i': ['ا','ع','ی'], 'j': ['ج'], 'k': ['ک','ق','خ'], 'l': ['ل'],
+        'm': ['م'], 'n': ['ن'], 'o': ['ا','ع','و'], 'p': ['پ'],
+        'q': ['ق','ک'], 'r': ['ر','ڑ'], 's': ['س','ش','ص','ث'],
+        't': ['ت','ٹ','ط'], 'u': ['ا','ع','و'], 'v': ['و'],
+        'w': ['و'], 'x': ['ز'], 'y': ['ی'], 'z': ['ز','ذ','ض','ظ']
+      };
+
       function normalizeWord(word, lang) {
         if (!word) return '';
         var s = word.trim();
-        if (lang === 'en') {
+        var hasUrdu = /[\u0600-\u06FF]/.test(s);
+        if (!hasUrdu) {
           return s.toLowerCase().replace(/[^a-z\s]/g, '').replace(/\s+/g, ' ').trim();
         }
         return s
@@ -1583,16 +1645,29 @@
 
       function validateAnswer(raw, letter, lang) {
         var norm = normalizeWord(raw, lang);
-        var normL = normalizeWord(letter, lang);
         if (!norm) return { valid: false, reason: 'empty', norm: '' };
         if (norm.length < 2) return { valid: false, reason: 'invalid', norm: norm };
-        if (norm.charAt(0) !== normL.charAt(0)) return { valid: false, reason: 'wrong', norm: norm };
         if (/^(.)\1+$/.test(norm.replace(/\s/g, ''))) return { valid: false, reason: 'invalid', norm: norm };
-        if (lang === 'en') {
-          if (!/^[a-z\s]+$/.test(norm) || !/[aeiouy]/.test(norm)) return { valid: false, reason: 'invalid', norm: norm };
+
+        var first = norm.charAt(0);
+        var normL = normalizeWord(letter, lang).charAt(0);
+        var letterIsUrdu = /[\u0600-\u06FF]/.test(normL);
+        var wordIsUrdu = /[\u0600-\u06FF]/.test(norm);
+
+        var matches = false;
+        if (wordIsUrdu === letterIsUrdu) {
+          matches = (first === normL);
+        } else if (letterIsUrdu && !wordIsUrdu) {
+          // Urdu round letter (e.g. ل) + English/Roman Urdu answer (e.g. London / Lahore)
+          var allowedEn = URDU_TO_EN_START[normL] || [];
+          matches = allowedEn.indexOf(first) !== -1;
         } else {
-          if (!/[\u0600-\u06FF]/.test(norm)) return { valid: false, reason: 'invalid', norm: norm };
+          // English round letter (e.g. L) + Urdu answer (e.g. لندن / لاہور)
+          var allowedUr = EN_TO_URDU_START[normL] || [];
+          matches = allowedUr.indexOf(first) !== -1;
         }
+
+        if (!matches) return { valid: false, reason: 'wrong', norm: norm };
         return { valid: true, reason: 'ok', norm: norm };
       }
 
@@ -3053,6 +3128,15 @@
           if (e.key === 'Enter') { e.preventDefault(); sendChatText(); }
         });
         $('btn-chat-mic').onclick = function () { toggleVoiceRecord(); };
+
+        var emoteBtns = document.querySelectorAll('.emote-btn');
+        for (var eIdx = 0; eIdx < emoteBtns.length; eIdx++) {
+          emoteBtns[eIdx].onclick = function () {
+            var inp = $('inp-chat-msg');
+            inp.value += this.textContent;
+            inp.focus();
+          };
+        }
 
         var gameInps = document.querySelectorAll('.game-inp');
         for (var g = 0; g < gameInps.length; g++) {
