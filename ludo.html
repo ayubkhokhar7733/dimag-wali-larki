@@ -914,7 +914,8 @@
 
         var movable = (state.rolled && !state.gameOver) ? getMovableTokens(state.turn, state.dice) : [];
 
-        for (var p = 0; p < 4; p++) {
+        var activeCount = (state.mode === 'online' && state.onlinePlayers.length > 0) ? state.onlinePlayers.length : 4;
+        for (var p = 0; p < activeCount; p++) {
           for (var t = 0; t < 4; t++) {
             var pos = state.tokens[p][t];
             if (pos === 57) continue;
@@ -938,9 +939,13 @@
         document.getElementById('turn-dot').style.background = pl.color;
         document.getElementById('turn-name').textContent = pl.name + "'s Turn";
 
+        var activeCount = (state.mode === 'online' && state.onlinePlayers.length > 0) ? state.onlinePlayers.length : 4;
         for (var y = 0; y < 4; y++) {
           var yEl = document.getElementById('yard-' + y);
-          if (yEl) yEl.classList.toggle('active-yard', y === state.turn && !state.gameOver);
+          if (yEl) {
+            yEl.classList.toggle('active-yard', y === state.turn && !state.gameOver && y < activeCount);
+            yEl.style.opacity = y < activeCount ? '1' : '0.32';
+          }
         }
 
         var isMine = (state.mode !== 'online') || (state.turn === state.mySlot);
@@ -950,7 +955,7 @@
 
         var grid = document.getElementById('scores-grid');
         grid.innerHTML = '';
-        for (var p = 0; p < 4; p++) {
+        for (var p = 0; p < activeCount; p++) {
           var done = 0;
           for (var t = 0; t < 4; t++) if (state.tokens[p][t] === 57) done++;
           var card = document.createElement('div');
