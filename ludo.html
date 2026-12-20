@@ -382,6 +382,142 @@
     }
 
     .hidden { display: none !important; }
+
+    .name-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .name-bar input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .chat-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #e11d48;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chat-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 15, 30, 0.65);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .chat-sheet {
+      width: 100%;
+      max-width: 440px;
+      height: 62dvh;
+      background: #081e38;
+      border-top: 2px solid #fbbf24;
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(4, 15, 30, 0.9);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+      font-weight: 800;
+      color: #fcd34d;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .chat-item {
+      max-width: 82%;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: #fffbeb;
+      color: #0f172a;
+      font-size: 13px;
+      align-self: flex-start;
+    }
+
+    .chat-item.mine { background: #bbf7d0; align-self: flex-end; }
+    .chat-item small { display: block; font-size: 10px; font-weight: 800; color: #065f46; }
+
+    .chat-emotes {
+      display: flex;
+      gap: 6px;
+      padding: 6px 10px;
+      overflow-x: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .emote {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 16px;
+      padding: 4px 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chat-bar {
+      display: flex;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(4, 15, 30, 0.9);
+    }
+
+    .chat-bar input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid #38bdf8;
+      padding: 9px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chat-send {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: none;
+      background: #25d366;
+      color: #022c22;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -389,10 +525,19 @@
     <div class="topbar">
       <a href="index.html">← Games</a>
       <span class="title">Ludo Star</span>
-      <button id="btn-reset" type="button">↻ Reset</button>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button id="btn-chat" type="button" style="position:relative;" aria-label="Chat">
+          💬<span id="chat-badge" class="chat-badge hidden">0</span>
+        </button>
+        <button id="btn-sound" type="button" aria-label="Sound">🔊</button>
+        <button id="btn-reset" type="button">↻</button>
+      </div>
     </div>
 
     <main class="main">
+      <div class="name-bar">
+        <input id="inp-player-name" type="text" maxlength="16" placeholder="Your name (e.g. Ayub)" />
+      </div>
       <div class="mode-row">
         <button type="button" class="mode-btn active" data-mode="bots">1 Player vs 3 Bots</button>
         <button type="button" class="mode-btn" data-mode="pass">Pass &amp; Play (4 Players)</button>
@@ -451,9 +596,104 @@
     </main>
   </div>
 
+  <!-- Chat Drawer -->
+  <div id="chat-backdrop" class="chat-backdrop hidden">
+    <div class="chat-sheet">
+      <div class="chat-head">
+        <span>💬 Ludo Chat</span>
+        <button id="btn-chat-close" type="button" style="background:transparent; border:none; color:#fcd34d; font-size:18px; cursor:pointer;">✕</button>
+      </div>
+      <div id="chat-list" class="chat-list"></div>
+      <div class="chat-emotes">
+        <button type="button" class="emote">😂</button>
+        <button type="button" class="emote">🔥</button>
+        <button type="button" class="emote">😱</button>
+        <button type="button" class="emote">👏</button>
+        <button type="button" class="emote">😭</button>
+        <button type="button" class="emote">👑</button>
+        <button type="button" class="emote">Good luck!</button>
+        <button type="button" class="emote">Nice move!</button>
+        <button type="button" class="emote">Oops!</button>
+      </div>
+      <div class="chat-bar">
+        <input id="inp-chat" type="text" maxlength="140" placeholder="Type a message..." />
+        <button id="btn-chat-send" type="button" class="chat-send">➤</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
+
+      var Sound = {
+        ctx: null,
+        muted: false,
+        init: function () {
+          try {
+            if (!this.ctx) {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          } catch (e) {}
+        },
+        tone: function (f, d, type, vol, delay) {
+          if (this.muted) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            var t0 = this.ctx.currentTime + (delay || 0);
+            var o = this.ctx.createOscillator();
+            var g = this.ctx.createGain();
+            o.type = type || 'sine';
+            o.frequency.setValueAtTime(f, t0);
+            g.gain.setValueAtTime(vol || 0.12, t0);
+            g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(t0); o.stop(t0 + d);
+          } catch (e) {}
+        },
+        roll: function () {
+          for (var i = 0; i < 4; i++) this.tone(280 + i * 70, 0.05, 'square', 0.06, i * 0.06);
+        },
+        move: function () { this.tone(520, 0.07, 'triangle', 0.12, 0); },
+        six: function () {
+          this.tone(523, 0.1, 'triangle', 0.14, 0);
+          this.tone(784, 0.18, 'triangle', 0.15, 0.08);
+        },
+        capture: function () {
+          this.tone(420, 0.1, 'sawtooth', 0.12, 0);
+          this.tone(220, 0.2, 'sawtooth', 0.12, 0.08);
+        },
+        win: function () {
+          var n = [523, 659, 784, 1046];
+          for (var i = 0; i < n.length; i++) this.tone(n[i], 0.2, 'triangle', 0.16, i * 0.11);
+        }
+      };
+
+      var BOT_NAMES = ['Ayesha', 'Bilal', 'Zara', 'Usman', 'Hina', 'Hamza', 'Sara', 'Daniyal', 'Maham', 'Fahad', 'Ali', 'Sana'];
+
+      function pickBotNames() {
+        var pool = BOT_NAMES.slice().sort(function () { return Math.random() - 0.5; });
+        return [pool[0], pool[1], pool[2]];
+      }
+
+      function applyNames() {
+        var myName = (document.getElementById('inp-player-name').value || '').trim() || 'You';
+        try { window.localStorage.setItem('dwl_name', myName); } catch (e) {}
+        PLAYERS[0].name = myName;
+        if (state.mode === 'bots') {
+          var b = pickBotNames();
+          PLAYERS[1].name = b[0] + ' (Bot)';
+          PLAYERS[2].name = b[1] + ' (Bot)';
+          PLAYERS[3].name = b[2] + ' (Bot)';
+        } else {
+          PLAYERS[1].name = 'Green';
+          PLAYERS[2].name = 'Yellow';
+          PLAYERS[3].name = 'Blue';
+        }
+      }
 
       // Standard 3x3 pip patterns for crisp 2D die faces (1..6)
       var PIP_MAPS = {
@@ -637,7 +877,7 @@
           card.innerHTML =
             '<span style="display:flex; align-items:center; gap:6px;">' +
               '<span style="width:10px; height:10px; border-radius:50%; background:' + PLAYERS[p].color + '; display:inline-block;"></span>' +
-              PLAYERS[p].name + (state.mode === 'bots' && p > 0 ? ' (Bot)' : '') +
+              PLAYERS[p].name +
             '</span>' +
             '<span>' + done + ' / 4</span>';
           grid.appendChild(card);
@@ -663,6 +903,7 @@
 
       function rollDice() {
         if (state.gameOver || state.rolled) return;
+        Sound.roll();
         var btn = document.getElementById('btn-dice');
         btn.classList.add('rolling');
         btn.disabled = true;
@@ -670,6 +911,7 @@
         setTimeout(function () {
           btn.classList.remove('rolling');
           var val = 1 + Math.floor(Math.random() * 6);
+          if (val === 6) Sound.six();
           state.dice = val;
           state.rolled = true;
           renderDiceFace(val);
@@ -706,6 +948,7 @@
         var oldPos = state.tokens[pIdx][tIdx];
         var newPos = (oldPos === -1) ? 0 : oldPos + dice;
         state.tokens[pIdx][tIdx] = newPos;
+        Sound.move();
 
         var captured = false;
         if (newPos >= 0 && newPos <= 50) {
@@ -720,6 +963,7 @@
                   if (oAbs === absIdx) {
                     state.tokens[op][ot] = -1;
                     captured = true;
+                    Sound.capture();
                   }
                 }
               }
@@ -731,6 +975,7 @@
         for (var k = 0; k < 4; k++) if (state.tokens[pIdx][k] === 57) finishedCount++;
         if (finishedCount === 4) {
           state.gameOver = true;
+          Sound.win();
           var wb = document.getElementById('winner-banner');
           wb.textContent = '👑 ' + PLAYERS[pIdx].name + ' Wins the Game!';
           wb.classList.remove('hidden');
@@ -762,10 +1007,67 @@
           [-1, -1, -1, -1],
           [-1, -1, -1, -1]
         ];
+        applyNames();
         document.getElementById('winner-banner').classList.add('hidden');
         setStatus('Tap dice to roll');
         renderUI();
       }
+
+      // Chat logic
+      var chatMsgs = [];
+      function renderChat() {
+        var list = document.getElementById('chat-list');
+        list.innerHTML = '';
+        if (!chatMsgs.length) {
+          list.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:12px; margin-top:20px;">No messages yet. Say hi or tap a quick reaction!</div>';
+          return;
+        }
+        for (var i = 0; i < chatMsgs.length; i++) {
+          var m = chatMsgs[i];
+          var d = document.createElement('div');
+          d.className = 'chat-item' + (m.mine ? ' mine' : '');
+          d.innerHTML = '<small>' + m.name + '</small>' + m.text.replace(/</g, '&lt;');
+          list.appendChild(d);
+        }
+        list.scrollTop = list.scrollHeight;
+      }
+
+      function sendChat(text) {
+        var t = (text || '').trim();
+        if (!t) return;
+        chatMsgs.push({ name: PLAYERS[0].name, text: t, mine: true });
+        document.getElementById('inp-chat').value = '';
+        renderChat();
+      }
+
+      document.getElementById('btn-chat').onclick = function () {
+        document.getElementById('chat-backdrop').classList.remove('hidden');
+        renderChat();
+      };
+      document.getElementById('btn-chat-close').onclick = function () {
+        document.getElementById('chat-backdrop').classList.add('hidden');
+      };
+      document.getElementById('btn-chat-send').onclick = function () {
+        sendChat(document.getElementById('inp-chat').value);
+      };
+      document.getElementById('inp-chat').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') sendChat(this.value);
+      });
+      var emotes = document.querySelectorAll('.emote');
+      for (var em = 0; em < emotes.length; em++) {
+        emotes[em].onclick = function () { sendChat(this.textContent); };
+      }
+
+      document.getElementById('btn-sound').onclick = function () {
+        Sound.muted = !Sound.muted;
+        this.textContent = Sound.muted ? '🔇' : '🔊';
+      };
+
+      document.getElementById('inp-player-name').addEventListener('input', function () {
+        PLAYERS[0].name = this.value.trim() || 'You';
+        try { window.localStorage.setItem('dwl_name', this.value.trim()); } catch (e) {}
+        renderUI();
+      });
 
       document.getElementById('btn-dice').onclick = rollDice;
       document.getElementById('btn-reset').onclick = resetGame;
@@ -780,6 +1082,13 @@
         };
       }
 
+      // Restore saved name
+      try {
+        var saved = window.localStorage.getItem('dwl_name');
+        if (saved) document.getElementById('inp-player-name').value = saved;
+      } catch (e) {}
+
+      applyNames();
       buildBoard();
       renderUI();
     })();
