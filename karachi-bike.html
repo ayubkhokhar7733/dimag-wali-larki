@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Karachi Bike Race | Apni Games</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: #022c22;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: rgba(2, 44, 34, 0.96);
+      border-bottom: 2px solid #f59e0b;
+      z-index: 20;
+    }
+
+    .topbar a, .topbar button {
+      text-decoration: none;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.14);
+      color: #fef3c7;
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .title { color: #fcd34d; font-weight: 800; font-size: 15px; }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: rgba(15, 23, 42, 0.9);
+      font-size: 12px;
+      font-weight: 800;
+      color: #fef3c7;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .race-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 5px 12px;
+      background: rgba(2, 44, 34, 0.88);
+    }
+
+    .rbar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .rbar-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+    }
+
+    .rbar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #fbbf24);
+      transition: width 0.15s linear;
+    }
+
+    .stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #1f2937;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 10px 12px 14px;
+      background: rgba(2, 44, 34, 0.96);
+      border-top: 2px solid #f59e0b;
+    }
+
+    .ctrl-btn {
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+      color: #1c1917;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #92400e;
+    }
+
+    .ctrl-btn:active { transform: translateY(2px); }
+
+    /* Overlay for Start / Lobby / Game Over */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(2, 44, 34, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 350px;
+      background: #fffbeb;
+      color: #022c22;
+      border-radius: 20px;
+      border: 2px solid #fbbf24;
+      padding: 18px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .card h2 { margin: 0; font-size: 22px; }
+    .card p { margin: 0; font-size: 13px; color: #374151; }
+
+    .card input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 2px solid #a7f3d0;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-gold { background: linear-gradient(180deg, #fde68a, #f59e0b); color: #1c1917; box-shadow: 0 3px 0 #92400e; }
+    .btn-green { background: #16a34a; color: #fff; box-shadow: 0 3px 0 #14532d; }
+    .btn-wa { background: #25d366; color: #022c22; }
+    .btn-dark { background: #0f172a; color: #fcd34d; }
+
+    .join-row { display: flex; gap: 8px; }
+    .join-row input { text-transform: uppercase; letter-spacing: 3px; text-align: center; }
+    .join-row button { width: auto; padding: 0 16px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <a href="index.html">← Games</a>
+      <span class="title">🏍️ Karachi Bike Race</span>
+      <button id="btn-sound" type="button">🔊</button>
+    </div>
+
+    <div class="hud">
+      <span>Dist: <span id="hud-dist">0</span> / 1000m</span>
+      <span>Speed: <span id="hud-spd">45</span> km/h</span>
+      <span>Score: <span id="hud-score">0</span></span>
+    </div>
+
+    <div id="race-bars" class="race-bars hidden"></div>
+
+    <div class="stage">
+      <canvas id="game"></canvas>
+
+      <!-- Start / Online Lobby Overlay -->
+      <div id="ov-menu" class="overlay">
+        <div class="card">
+          <div style="font-size:44px;">🏍️</div>
+          <h2>Karachi Street Race</h2>
+          <p>Dodge Chingchi, buses, barriers &amp; cows on Shahrah-e-Faisal. Grab Chai ☕ for boost!</p>
+          <input id="inp-name" type="text" maxlength="16" placeholder="Your rider name..." />
+          <button id="btn-solo" type="button" class="btn btn-gold">🏁 Play Solo Race</button>
+
+          <div style="border-top:1px dashed #d1d5db; padding-top:8px; display:flex; flex-direction:column; gap:7px;">
+            <strong style="font-size:12px; color:#065f46;">🌐 Online Multiplayer Race (2-4 Players)</strong>
+            <div id="mp-actions" style="display:flex; flex-direction:column; gap:7px;">
+              <button id="btn-mp-create" type="button" class="btn btn-green">👑 Create Race Room</button>
+              <div class="join-row">
+                <input id="inp-mp-code" type="text" maxlength="4" placeholder="CODE" />
+                <button id="btn-mp-join" type="button" class="btn btn-dark">Join</button>
+              </div>
+            </div>
+            <div id="mp-lobby" class="hidden" style="display:flex; flex-direction:column; gap:7px;">
+              <div style="background:#022c22; color:#fcd34d; padding:8px; border-radius:10px; font-weight:800; letter-spacing:4px; font-size:18px;" id="mp-code-val">----</div>
+              <div id="mp-players" style="font-size:12px; font-weight:700; color:#065f46;"></div>
+              <button id="btn-mp-wa" type="button" class="btn btn-wa">💬 Share Invite on WhatsApp</button>
+              <button id="btn-mp-start" type="button" class="btn btn-gold hidden">🚀 Start Online Race</button>
+              <div id="mp-wait" class="hidden" style="font-size:12px; font-weight:700; color:#0f766e;">⏳ Waiting for Admin to start...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Overlay -->
+      <div id="ov-result" class="overlay hidden">
+        <div class="card">
+          <div id="res-icon" style="font-size:48px;">🏁</div>
+          <h2 id="res-title">Race Finished!</h2>
+          <p id="res-desc"></p>
+          <button id="btn-retry" type="button" class="btn btn-gold">🔄 Race Again</button>
+          <button id="btn-back-menu" type="button" class="btn btn-dark">🏠 Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-left" type="button" class="ctrl-btn">⬅</button>
+      <button id="btn-right" type="button" class="ctrl-btn">➡</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var Sound = {
+        ctx: null, muted: false,
+        tone: function (f, d, type, vol) {
+          if (this.muted) return;
+          try {
+            if (!this.ctx) {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (!this.ctx) return;
+            var o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            o.type = type || 'sine';
+            o.frequency.setValueAtTime(f, this.ctx.currentTime);
+            g.gain.setValueAtTime(vol || 0.1, this.ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + d);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(); o.stop(this.ctx.currentTime + d);
+          } catch (e) {}
+        },
+        dodge: function () { this.tone(460, 0.05, 'triangle', 0.08); },
+        chai: function () { this.tone(660, 0.1, 'triangle', 0.14); setTimeout(function () { Sound.tone(880, 0.15, 'triangle', 0.14); }, 70); },
+        crash: function () { this.tone(150, 0.3, 'sawtooth', 0.16); },
+        win: function () { this.tone(523, 0.12, 'triangle', 0.15); setTimeout(function () { Sound.tone(784, 0.25, 'triangle', 0.16); }, 110); }
+      };
+
+      var canvas = document.getElementById('game');
+      var ctx = canvas.getContext('2d');
+      var W = 400, H = 600;
+
+      function resize() {
+        var rect = canvas.parentElement.getBoundingClientRect();
+        W = canvas.width = Math.max(280, Math.floor(rect.width));
+        H = canvas.height = Math.max(360, Math.floor(rect.height));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      var TARGET_DIST = 1000;
+      var HURDLES = [
+        { icon: '🛺', label: 'Chingchi', speedMul: 0.7 },
+        { icon: '🚌', label: 'Mini Bus', speedMul: 0.85 },
+        { icon: '🚧', label: 'Barrier', speedMul: 0 },
+        { icon: '🐄', label: 'Cow', speedMul: 0.1 }
+      ];
+
+      var state = {
+        running: false,
+        mode: 'solo',
+        lane: 1, // 0, 1, 2
+        dist: 0,
+        score: 0,
+        speed: 4.5,
+        scrollY: 0,
+        spawnTimer: 0,
+        boostTimer: 0,
+        items: [],
+        // Online
+        roomCode: '',
+        isHost: false,
+        players: {}
+      };
+
+      function getLaneX(lane) {
+        var roadW = W * 0.76;
+        var roadX = (W - roadW) / 2;
+        return roadX + roadW * ((lane + 0.5) / 3);
+      }
+
+      function moveLane(dir) {
+        if (!state.running) return;
+        var next = Math.max(0, Math.min(2, state.lane + dir));
+        if (next !== state.lane) {
+          state.lane = next;
+          Sound.dodge();
+        }
+      }
+
+      function spawnItem() {
+        var lane = Math.floor(Math.random() * 3);
+        if (Math.random() < 0.18) {
+          state.items.push({ lane: lane, y: -40, type: 'chai', icon: '☕', speedMul: 0 });
+        } else {
+          var h = HURDLES[Math.floor(Math.random() * HURDLES.length)];
+          state.items.push({ lane: lane, y: -40, type: 'hurdle', icon: h.icon, speedMul: h.speedMul });
+        }
+      }
+
+      function drawRoad() {
+        var roadW = W * 0.76;
+        var roadX = (W - roadW) / 2;
+
+        // Sidewalks / Karachi street ground
+        ctx.fillStyle = '#064e3b';
+        ctx.fillRect(0, 0, W, H);
+
+        // Passing palm trees & chai lights
+        for (var t = -1; t < 8; t++) {
+          var ty = ((t * 110 + state.scrollY * 1.4) % (H + 110)) - 50;
+          ctx.font = '24px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(t % 2 === 0 ? '🌴' : '💡', roadX / 2, ty);
+          ctx.fillText(t % 2 === 0 ? '🏪' : '🌴', roadX + roadW + (W - roadX - roadW) / 2, ty);
+        }
+
+        // Yellow & green painted curbs
+        var stripeH = 36;
+        for (var s = -1; s < Math.ceil(H / stripeH) + 2; s++) {
+          var sy = ((s * stripeH + state.scrollY * 2) % (H + stripeH)) - stripeH;
+          ctx.fillStyle = (s % 2 === 0) ? '#fbbf24' : '#10b981';
+          ctx.fillRect(roadX - 10, sy, 10, stripeH);
+          ctx.fillRect(roadX + roadW, sy, 10, stripeH);
+        }
+
+        // Asphalt road
+        ctx.fillStyle = '#1f2937';
+        ctx.fillRect(roadX, 0, roadW, H);
+
+        // Dashed lane dividers
+        ctx.fillStyle = '#fef3c7';
+        for (var d = -1; d < 14; d++) {
+          var dy = ((d * 60 + state.scrollY * 2) % (H + 60)) - 60;
+          ctx.fillRect(roadX + roadW / 3 - 2, dy, 4, 28);
+          ctx.fillRect(roadX + (roadW * 2) / 3 - 2, dy, 4, 28);
+        }
+      }
+
+      function finishRace(won, msg) {
+        state.running = false;
+        if (won) Sound.win();
+        else Sound.crash();
+        document.getElementById('res-icon').textContent = won ? '🏆' : '💥';
+        document.getElementById('res-title').textContent = won ? 'Champion Rider!' : 'Crashed!';
+        document.getElementById('res-desc').textContent = msg;
+        document.getElementById('ov-result').classList.remove('hidden');
+        if (state.mode === 'online') pushOnlineProgress(won ? 'finished' : 'crashed');
+      }
+
+      var lastSync = 0;
+      function update() {
+        if (!state.running) return;
+        var diff = Math.min(1, state.dist / TARGET_DIST);
+        var baseSpeed = 4.5 + diff * 5.2;
+        if (state.boostTimer > 0) {
+          state.boostTimer--;
+          baseSpeed += 2.6;
+        }
+        state.speed = baseSpeed;
+        state.scrollY += state.speed * 1.8;
+        state.dist += state.speed * 0.14;
+        state.score = Math.floor(state.dist) + (state.boostTimer > 0 ? 5 : 0);
+
+        document.getElementById('hud-dist').textContent = Math.min(TARGET_DIST, Math.floor(state.dist));
+        document.getElementById('hud-spd').textContent = Math.floor(state.speed * 14);
+        document.getElementById('hud-score').textContent = state.score;
+
+        state.spawnTimer -= state.speed;
+        if (state.spawnTimer <= 0) {
+          spawnItem();
+          state.spawnTimer = Math.max(95, 195 - diff * 90);
+        }
+
+        var playerY = H - 82;
+        for (var i = state.items.length - 1; i >= 0; i--) {
+          var it = state.items[i];
+          it.y += state.speed * (1.2 + it.speedMul * 0.3);
+          if (it.lane === state.lane && Math.abs(it.y - playerY) < 34) {
+            if (it.type === 'chai') {
+              Sound.chai();
+              state.boostTimer = 70;
+              state.score += 50;
+              state.items.splice(i, 1);
+              continue;
+            } else {
+              finishRace(false, 'You hit a hurdle at ' + Math.floor(state.dist) + 'm! Score: ' + state.score);
+              return;
+            }
+          }
+          if (it.y > H + 50) state.items.splice(i, 1);
+        }
+
+        if (state.dist >= TARGET_DIST) {
+          finishRace(true, 'You finished the 1000m Karachi Street Race! Score: ' + state.score);
+          return;
+        }
+
+        if (state.mode === 'online' && Date.now() - lastSync > 350) {
+          lastSync = Date.now();
+          pushOnlineProgress('racing');
+        }
+      }
+
+      function render() {
+        drawRoad();
+
+        // Draw hurdles & chai
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (var i = 0; i < state.items.length; i++) {
+          var it = state.items[i];
+          ctx.font = it.type === 'chai' ? '30px sans-serif' : '38px sans-serif';
+          ctx.fillText(it.icon, getLaneX(it.lane), it.y);
+        }
+
+        // Draw player bike
+        var px = getLaneX(state.lane);
+        var py = H - 82;
+        if (state.boostTimer > 0) {
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+          ctx.beginPath();
+          ctx.arc(px, py, 30, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.font = '40px sans-serif';
+        ctx.fillText('🏍️', px, py);
+      }
+
+      function loop() {
+        update();
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      function startRace(mode) {
+        state.mode = mode;
+        state.running = true;
+        state.lane = 1;
+        state.dist = 0;
+        state.score = 0;
+        state.speed = 4.5;
+        state.boostTimer = 0;
+        state.spawnTimer = 60;
+        state.items = [];
+        document.getElementById('ov-menu').classList.add('hidden');
+        document.getElementById('ov-result').classList.add('hidden');
+        document.getElementById('race-bars').classList.toggle('hidden', mode !== 'online');
+        try {
+          var nm = document.getElementById('inp-name').value.trim();
+          if (nm) window.localStorage.setItem('dwl_name', nm);
+        } catch (e) {}
+      }
+
+      /* ============================================================
+         ONLINE MULTIPLAYER (Firebase RTDB - game-apni)
+      ============================================================ */
+      var FB_CFG = {
+        apiKey: 'AIzaSyDsU7f0Afu1GpWXZVIG_sZGdZmYA-BRYxE',
+        authDomain: 'game-apni.firebaseapp.com',
+        databaseURL: 'https://game-apni-default-rtdb.firebaseio.com',
+        projectId: 'game-apni',
+        storageBucket: 'game-apni.firebasestorage.app',
+        messagingSenderId: '644237134932',
+        appId: '1:644237134932:web:02793b5f18d002c80ef1c1',
+        measurementId: 'G-FMVMSX1X97'
+      };
+      var myId = 'bk_' + Math.random().toString(36).substring(2, 8);
+      var db = null, roomRef = null;
+
+      function ensureDb() {
+        if (db) return db;
+        if (typeof firebase === 'undefined') return null;
+        if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
+        db = firebase.database();
+        return db;
+      }
+
+      function pushOnlineProgress(status) {
+        if (!roomRef) return;
+        var nm = document.getElementById('inp-name').value.trim() || 'Rider';
+        roomRef.child('players/' + myId).set({
+          name: nm, dist: Math.min(TARGET_DIST, Math.floor(state.dist)), status: status || 'racing'
+        }).catch(function () {});
+      }
+
+      function renderRaceBars() {
+        var wrap = document.getElementById('race-bars');
+        wrap.innerHTML = '';
+        var keys = Object.keys(state.players);
+        for (var i = 0; i < keys.length; i++) {
+          var p = state.players[keys[i]];
+          var pct = Math.min(100, (p.dist / TARGET_DIST) * 100);
+          var row = document.createElement('div');
+          row.className = 'rbar-row';
+          row.innerHTML =
+            '<span style="width:68px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + p.name + '</span>' +
+            '<div class="rbar-track"><div class="rbar-fill" style="width:' + pct + '%;"></div></div>' +
+            '<span style="width:42px; text-align:right;">' + (p.status === 'crashed' ? '💥' : p.dist + 'm') + '</span>';
+          wrap.appendChild(row);
+        }
+        var lob = document.getElementById('mp-players');
+        if (lob) {
+          lob.textContent = keys.map(function (k) { return state.players[k].name; }).join(', ') + ' (' + keys.length + '/4)';
+        }
+      }
+
+      function attachRoom(code) {
+        var d = ensureDb();
+        if (!d) return;
+        if (roomRef) roomRef.off();
+        roomRef = d.ref('bike_rooms/' + code);
+        roomRef.child('players').on('value', function (snap) {
+          state.players = snap.val() || {};
+          renderRaceBars();
+        });
+        roomRef.child('started').on('value', function (snap) {
+          if (snap.val() === true && !state.running && document.getElementById('ov-result').classList.contains('hidden')) {
+            startRace('online');
+          }
+        });
+      }
+
+      document.getElementById('btn-mp-create').onclick = function () {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var code = '';
+        for (var i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+        state.roomCode = code;
+        state.isHost = true;
+        var nm = document.getElementById('inp-name').value.trim() || 'Admin';
+        var d = ensureDb();
+        if (!d) return;
+        var init = { started: false, players: {} };
+        init.players[myId] = { name: nm, dist: 0, status: 'waiting' };
+        d.ref('bike_rooms/' + code).set(init).then(function () {
+          document.getElementById('mp-code-val').textContent = code;
+          document.getElementById('mp-actions').classList.add('hidden');
+          document.getElementById('mp-lobby').classList.remove('hidden');
+          document.getElementById('btn-mp-start').classList.remove('hidden');
+          attachRoom(code);
+        });
+      };
+
+      document.getElementById('btn-mp-join').onclick = function () {
+        var code = document.getElementById('inp-mp-code').value.trim().toUpperCase();
+        if (code.length !== 4) return;
+        state.roomCode = code;
+        state.isHost = false;
+        var nm = document.getElementById('inp-name').value.trim() || 'Rider';
+        var d = ensureDb();
+        if (!d) return;
+        d.ref('bike_rooms/' + code + '/players/' + myId).set({ name: nm, dist: 0, status: 'waiting' }).then(function () {
+          document.getElementById('mp-code-val').textContent = code;
+          document.getElementById('mp-actions').classList.add('hidden');
+          document.getElementById('mp-lobby').classList.remove('hidden');
+          document.getElementById('mp-wait').classList.remove('hidden');
+          attachRoom(code);
+        });
+      };
+
+      document.getElementById('btn-mp-start').onclick = function () {
+        if (roomRef) roomRef.child('started').set(true);
+      };
+
+      document.getElementById('btn-mp-wa').onclick = function () {
+        var url = window.location.origin + window.location.pathname + '?room=' + encodeURIComponent(state.roomCode);
+        window.open('https://wa.me/?text=' + encodeURIComponent('Join my Karachi Street Bike Race! 🏍️\nRoom Code: ' + state.roomCode + '\nLink: ' + url), '_blank');
+      };
+
+      // Controls
+      document.getElementById('btn-left').onclick = function () { moveLane(-1); };
+      document.getElementById('btn-right').onclick = function () { moveLane(1); };
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLane(-1);
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveLane(1);
+      });
+
+      var touchStartX = null;
+      canvas.addEventListener('touchstart', function (e) { touchStartX = e.touches[0].clientX; });
+      canvas.addEventListener('touchend', function (e) {
+        if (touchStartX === null) return;
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 25) moveLane(dx < 0 ? -1 : 1);
+        touchStartX = null;
+      });
+
+      document.getElementById('btn-solo').onclick = function () { startRace('solo'); };
+      document.getElementById('btn-retry').onclick = function () { startRace(state.mode); };
+      document.getElementById('btn-back-menu').onclick = function () {
+        state.running = false;
+        document.getElementById('ov-result').classList.add('hidden');
+        document.getElementById('ov-menu').classList.remove('hidden');
+      };
+      document.getElementById('btn-sound').onclick = function () {
+        Sound.muted = !Sound.muted;
+        this.textContent = Sound.muted ? '🔇' : '🔊';
+      };
+
+      // Restore name & ?room=XXXX
+      try {
+        var saved = window.localStorage.getItem('dwl_name');
+        if (saved) document.getElementById('inp-name').value = saved;
+        var urlRoom = new URLSearchParams(window.location.search).get('room');
+        if (urlRoom) document.getElementById('inp-mp-code').value = urlRoom.toUpperCase().slice(0, 4);
+      } catch (e) {}
+
+      loop();
+    })();
+  </script>
+</body>
+</html>
