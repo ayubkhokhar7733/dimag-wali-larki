@@ -1101,6 +1101,11 @@
           <span id="txt-mode-bots">بوٹس کے ساتھ کھیلیں (4 کھلاڑی - آف لائن)</span>
         </button>
 
+        <a href="ludo.html" class="btn btn-emerald" style="text-decoration:none;">
+          <span>🎲</span>
+          <span id="txt-play-ludo">لوڈو کھیلیں (Ludo Game)</span>
+        </a>
+
         <div class="tip-banner">
           <span>💡</span>
           <span id="txt-wa-tip">دوستوں کو WhatsApp پر لنک یا 4 حروف کا کوڈ بھیجیں۔ لنک کھولتے ہی کوڈ خود لگ جائے گا!</span>
@@ -1436,6 +1441,7 @@
           createRoom: 'نیا آن لائن روم بنائیں',
           joinRoom: 'شامل ہوں',
           modeBots: 'بوٹس کے ساتھ کھیلیں (4 کھلاڑی - آف لائن)',
+          playLudo: 'لوڈو کھیلیں (Ludo Game)',
           waTip: 'دوستوں کو WhatsApp پر لنک یا 4 حروف کا کوڈ بھیجیں۔ لنک کھولتے ہی کوڈ خود لگ جائے گا!',
           roomCodeLbl: 'روم کوڈ دوستوں کو بھیجیں:',
           connOk: 'آن لائن جڑ گیا',
@@ -1518,6 +1524,7 @@
           createRoom: 'Create Online Room',
           joinRoom: 'Join',
           modeBots: 'Play vs Bots (4 Players - Offline)',
+          playLudo: 'Play Ludo (2-4 Players)',
           waTip: 'Share the room link or 4-character code on WhatsApp. Opening the link fills the code automatically.',
           roomCodeLbl: 'Share Room Code with friends:',
           connOk: 'Connected',
@@ -2093,6 +2100,7 @@
         $('txt-create-room').textContent = t('createRoom');
         $('txt-join-room').textContent = t('joinRoom');
         $('txt-mode-bots').textContent = t('modeBots');
+        if ($('txt-play-ludo')) $('txt-play-ludo').textContent = t('playLudo');
         $('txt-wa-tip').textContent = t('waTip');
 
         $('lbl-room-code').textContent = t('roomCodeLbl');
