@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ludo | Dimag Wali Larki Games</title>
+  <title>Ludo Star Style | Apni Games</title>
   <style>
     :root {
-      --bg: #022c22;
-      --card: #fffbeb;
-      --gold: #f59e0b;
-      --gold-light: #fcd34d;
-      --red: #dc2626;
-      --green: #16a34a;
-      --yellow: #eab308;
-      --blue: #2563eb;
+      --red: #e53935;
+      --red-dark: #b71c1c;
+      --green: #2e7d32;
+      --green-bright: #43a047;
+      --yellow: #f9a825;
+      --yellow-bright: #fdd835;
+      --blue: #1e88e5;
+      --blue-dark: #0d47a1;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -21,7 +21,7 @@
     body {
       margin: 0;
       min-height: 100dvh;
-      background: radial-gradient(circle at top, #065f46 0%, #022c22 70%, #011c16 100%);
+      background: radial-gradient(circle at top, #0f3a66 0%, #081e38 65%, #040f1e 100%);
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
       display: flex;
@@ -34,7 +34,7 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 24px;
+      padding-bottom: 20px;
     }
 
     .topbar {
@@ -42,13 +42,13 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 14px;
-      background: rgba(2, 44, 34, 0.94);
-      border-bottom: 1px solid rgba(251, 191, 36, 0.28);
+      background: rgba(4, 15, 30, 0.85);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.3);
     }
 
     .topbar a, .topbar button {
       text-decoration: none;
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      border: 1px solid rgba(251, 191, 36, 0.5);
       background: rgba(251, 191, 36, 0.14);
       color: #fef3c7;
       border-radius: 10px;
@@ -61,22 +61,46 @@
     .title {
       color: #fcd34d;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 17px;
+      letter-spacing: 0.3px;
     }
 
     .main {
-      padding: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .mode-btn {
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(180deg, #fde68a, #f59e0b);
+      color: #1c1917;
+      border-color: #fef3c7;
     }
 
     .turn-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(2, 44, 34, 0.8);
-      border: 1px solid rgba(251, 191, 36, 0.3);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 14px;
       padding: 8px 12px;
     }
@@ -102,132 +126,226 @@
       font-weight: 700;
     }
 
-    /* 15x15 Ludo Board */
-    .board-wrap {
+    /* Clean Ludo Star Style Board */
+    .board-frame {
+      position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      padding: 6px;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24, #d97706);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    }
+
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
       background: #ffffff;
-      border: 3px solid #fbbf24;
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
       display: grid;
       grid-template-columns: repeat(15, 1fr);
       grid-template-rows: repeat(15, 1fr);
-      position: relative;
     }
 
     .cell {
-      border: 1px solid #cbd5e1;
+      border: 1px solid rgba(15, 23, 42, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      font-size: 10px;
       background: #ffffff;
     }
 
     .cell.safe::after {
       content: '★';
-      color: rgba(15, 23, 42, 0.35);
-      font-size: 12px;
+      color: rgba(15, 23, 42, 0.42);
+      font-size: 13px;
       position: absolute;
       pointer-events: none;
     }
 
-    .bg-red { background: #dc2626 !important; }
-    .bg-green { background: #16a34a !important; }
-    .bg-yellow { background: #eab308 !important; }
-    .bg-blue { background: #2563eb !important; }
+    .cell.red-path { background: #ef5350; border-color: rgba(255,255,255,0.45); }
+    .cell.green-path { background: #43a047; border-color: rgba(255,255,255,0.45); }
+    .cell.yellow-path { background: #fdd835; border-color: rgba(255,255,255,0.45); }
+    .cell.blue-path { background: #1e88e5; border-color: rgba(255,255,255,0.45); }
 
-    .cell.red-path { background: #fecaca; }
-    .cell.green-path { background: #bbf7d0; }
-    .cell.yellow-path { background: #fef08a; }
-    .cell.blue-path { background: #bfdbfe; }
+    /* Clean solid overlay yards (no ugly grid lines inside!) */
+    .yard-overlay {
+      position: absolute;
+      width: 40%;
+      height: 40%;
+      padding: 8%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+      transition: box-shadow 0.2s ease, filter 0.2s ease;
+    }
 
-    .token {
-      width: 78%;
-      height: 78%;
+    .yard-overlay.active-yard {
+      box-shadow: inset 0 0 0 4px #ffffff, inset 0 0 18px rgba(255, 255, 255, 0.8);
+      filter: brightness(1.08);
+    }
+
+    .yard-red    { top: 0; left: 0; background: var(--red); }
+    .yard-green  { top: 0; right: 0; background: var(--green-bright); }
+    .yard-blue   { bottom: 0; left: 0; background: var(--blue); }
+    .yard-yellow { bottom: 0; right: 0; background: var(--yellow-bright); }
+
+    .yard-inner {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 16%;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      place-items: center;
+      padding: 8%;
+    }
+
+    .yard-slot {
+      width: 68%;
+      height: 68%;
       border-radius: 50%;
-      border: 2px solid #fff;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(0, 0, 0, 0.14);
+      background: #f1f5f9;
+    }
+
+    /* Iconic 4-triangle center home */
+    .center-home {
+      position: absolute;
+      top: 40%;
+      left: 40%;
+      width: 20%;
+      height: 20%;
+      z-index: 3;
+      pointer-events: none;
+      background: conic-gradient(
+        from -45deg,
+        var(--green-bright) 0deg 90deg,
+        var(--yellow-bright) 90deg 180deg,
+        var(--blue) 180deg 270deg,
+        var(--red) 270deg 360deg
+      );
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-star {
+      color: #ffffff;
+      font-size: 16px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    /* Glossy Ludo Star style Tokens */
+    .token {
+      width: 82%;
+      height: 82%;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.48), inset 0 -2px 4px rgba(0,0,0,0.28);
       position: relative;
-      z-index: 5;
+      z-index: 6;
       cursor: default;
       transition: transform 0.15s ease;
     }
 
-    .token.red { background: radial-gradient(circle at 30% 30%, #f87171, #b91c1c); }
-    .token.green { background: radial-gradient(circle at 30% 30%, #4ade80, #15803d); }
-    .token.yellow { background: radial-gradient(circle at 30% 30%, #fde047, #a16207); }
-    .token.blue { background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8); }
+    .token::after {
+      content: '';
+      position: absolute;
+      top: 16%;
+      left: 20%;
+      width: 30%;
+      height: 22%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+      transform: rotate(-20deg);
+    }
+
+    .token.red { background: radial-gradient(circle at 35% 30%, #ff8a80, #d32f2f); }
+    .token.green { background: radial-gradient(circle at 35% 30%, #a5d6a7, #2e7d32); }
+    .token.yellow { background: radial-gradient(circle at 35% 30%, #fff59d, #f9a825); }
+    .token.blue { background: radial-gradient(circle at 35% 30%, #90caf9, #1565c0); }
 
     .token.movable {
       cursor: pointer;
-      animation: bounceTok 0.7s infinite alternate;
-      box-shadow: 0 0 0 3px #111827, 0 0 10px #fbbf24;
-      z-index: 10;
+      animation: pulseTok 0.65s infinite alternate;
+      box-shadow: 0 0 0 3px #111827, 0 0 12px #fbbf24;
+      z-index: 12;
     }
 
-    @keyframes bounceTok {
+    @keyframes pulseTok {
       from { transform: scale(1); }
-      to { transform: scale(1.22); }
+      to { transform: scale(1.26); }
     }
 
-    /* Controls */
-    .controls {
+    /* Bottom Dice Dock (Ludo Star look) */
+    .dice-dock {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: #fffbeb;
-      color: #022c22;
-      border-radius: 16px;
-      border: 2px solid rgba(217, 119, 6, 0.35);
-      padding: 12px 14px;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border-radius: 18px;
+      border: 2px solid #fbbf24;
+      padding: 10px 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
 
-    .dice-btn {
-      width: 66px;
-      height: 66px;
-      border-radius: 16px;
-      border: 3px solid #022c22;
-      background: #ffffff;
-      font-size: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #92400e;
-      flex-shrink: 0;
-    }
-
-    .dice-btn:active:not(:disabled) { transform: translateY(2px); }
-    .dice-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .dice-btn.rolling { animation: spinDice 0.35s linear infinite; }
-
-    @keyframes spinDice {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .roll-info {
+    .dice-info {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
     }
 
-    .btn-primary {
-      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 60%, #d97706 100%);
-      color: #1c1917;
-      border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 800;
+    .dice-info strong { font-size: 15px; }
+    .dice-info span { font-size: 12px; color: #475569; font-weight: 600; }
+
+    /* Real 3x3 CSS Pip Die */
+    .dice-btn {
+      width: 68px;
+      height: 68px;
+      padding: 10px;
+      border-radius: 16px;
+      border: 3px solid #cbd5e1;
+      background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
+      box-shadow: 0 5px 0 #94a3b8, 0 8px 16px rgba(0, 0, 0, 0.25);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
       cursor: pointer;
-      box-shadow: 0 3px 0 #92400e;
+      flex-shrink: 0;
+      transition: transform 0.1s ease;
+    }
+
+    .dice-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #94a3b8; }
+    .dice-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .dice-btn.rolling { animation: spinDice 0.35s linear infinite; }
+
+    .pip {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #1e293b;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .pip.red-pip { background: #dc2626; width: 13px; height: 13px; }
+    .pip.empty { background: transparent; box-shadow: none; }
+
+    @keyframes spinDice {
+      from { transform: rotate(0deg) scale(1.04); }
+      to { transform: rotate(360deg) scale(1.04); }
     }
 
     .scores-grid {
@@ -237,8 +355,8 @@
     }
 
     .score-card {
-      background: rgba(2, 44, 34, 0.78);
-      border: 1px solid rgba(251, 191, 36, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 12px;
       padding: 8px 10px;
       display: flex;
@@ -250,39 +368,17 @@
 
     .score-card.active {
       border-color: #fbbf24;
-      background: rgba(251, 191, 36, 0.16);
-    }
-
-    .mode-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .mode-btn {
-      padding: 8px;
-      border-radius: 10px;
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fef3c7;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .mode-btn.active {
-      background: #fbbf24;
-      color: #022c22;
+      background: rgba(251, 191, 36, 0.18);
     }
 
     .winner-banner {
       background: linear-gradient(135deg, #fde68a, #f59e0b);
       color: #022c22;
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 12px;
       text-align: center;
       font-weight: 800;
-      font-size: 18px;
+      font-size: 17px;
     }
 
     .hidden { display: none !important; }
@@ -292,7 +388,7 @@
   <div class="app">
     <div class="topbar">
       <a href="index.html">← Games</a>
-      <span class="title">🎲 Classic Ludo</span>
+      <span class="title">Ludo Star</span>
       <button id="btn-reset" type="button">↻ Reset</button>
     </div>
 
@@ -312,14 +408,43 @@
         <span id="status-msg" class="status-msg">Tap dice to roll</span>
       </div>
 
-      <div id="board" class="board-wrap"></div>
-
-      <div class="controls">
-        <div class="roll-info">
-          <strong style="font-size:15px;">Roll a 6 to start!</strong>
-          <span id="hint-text" style="font-size:12px; color:#065f46; font-weight:600;">Stars are safe squares. Capture gives an extra turn.</span>
+      <div class="board-frame">
+        <div id="board" class="board-wrap">
+          <!-- Clean solid Ludo Star home yards -->
+          <div id="yard-0" class="yard-overlay yard-red active-yard">
+            <div class="yard-inner">
+              <div class="yard-slot"></div><div class="yard-slot"></div>
+              <div class="yard-slot"></div><div class="yard-slot"></div>
+            </div>
+          </div>
+          <div id="yard-1" class="yard-overlay yard-green">
+            <div class="yard-inner">
+              <div class="yard-slot"></div><div class="yard-slot"></div>
+              <div class="yard-slot"></div><div class="yard-slot"></div>
+            </div>
+          </div>
+          <div id="yard-3" class="yard-overlay yard-blue">
+            <div class="yard-inner">
+              <div class="yard-slot"></div><div class="yard-slot"></div>
+              <div class="yard-slot"></div><div class="yard-slot"></div>
+            </div>
+          </div>
+          <div id="yard-2" class="yard-overlay yard-yellow">
+            <div class="yard-inner">
+              <div class="yard-slot"></div><div class="yard-slot"></div>
+              <div class="yard-slot"></div><div class="yard-slot"></div>
+            </div>
+          </div>
+          <div class="center-home"><span class="center-star">★</span></div>
         </div>
-        <button id="btn-dice" type="button" class="dice-btn" aria-label="Roll Dice">🎲</button>
+      </div>
+
+      <div class="dice-dock">
+        <div class="dice-info">
+          <strong id="dice-heading">Tap the die to roll!</strong>
+          <span id="hint-text">Roll 6 to exit home. Stars are safe.</span>
+        </div>
+        <button id="btn-dice" type="button" class="dice-btn" aria-label="Roll Dice"></button>
       </div>
 
       <div id="scores-grid" class="scores-grid"></div>
@@ -330,9 +455,28 @@
     (function () {
       'use strict';
 
-      var DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      // Standard 3x3 pip patterns for crisp 2D die faces (1..6)
+      var PIP_MAPS = {
+        1: [0,0,0, 0,2,0, 0,0,0],
+        2: [1,0,0, 0,0,0, 0,0,1],
+        3: [1,0,0, 0,1,0, 0,0,1],
+        4: [1,0,1, 0,0,0, 1,0,1],
+        5: [1,0,1, 0,1,0, 1,0,1],
+        6: [1,0,1, 1,0,1, 1,0,1]
+      };
 
-      // 52-square outer track [row, col] starting at Red's entry (6,1) clockwise
+      function renderDiceFace(val) {
+        var btn = document.getElementById('btn-dice');
+        var map = PIP_MAPS[val] || PIP_MAPS[6];
+        var html = '';
+        for (var i = 0; i < 9; i++) {
+          if (map[i] === 2) html += '<span class="pip red-pip"></span>';
+          else if (map[i] === 1) html += '<span class="pip"></span>';
+          else html += '<span class="pip empty"></span>';
+        }
+        btn.innerHTML = html;
+      }
+
       var TRACK = [
         [6,1],[6,2],[6,3],[6,4],[6,5],
         [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
@@ -348,39 +492,37 @@
         [7,0],[6,0]
       ];
 
-      // Safe indices on TRACK (4 start squares + 4 star squares)
       var SAFE_INDICES = { 0: true, 8: true, 13: true, 21: true, 26: true, 34: true, 39: true, 47: true };
 
       var PLAYERS = [
         {
-          id: 'red', name: 'Red', color: '#dc2626', startIdx: 0, pathClass: 'red-path',
+          id: 'red', name: 'Red', color: '#e53935', startIdx: 0, pathClass: 'red-path',
           home: [[1,1],[1,4],[4,1],[4,4]],
           stretch: [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]]
         },
         {
-          id: 'green', name: 'Green', color: '#16a34a', startIdx: 13, pathClass: 'green-path',
+          id: 'green', name: 'Green', color: '#43a047', startIdx: 13, pathClass: 'green-path',
           home: [[1,10],[1,13],[4,10],[4,13]],
           stretch: [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]]
         },
         {
-          id: 'yellow', name: 'Yellow', color: '#eab308', startIdx: 26, pathClass: 'yellow-path',
+          id: 'yellow', name: 'Yellow', color: '#fdd835', startIdx: 26, pathClass: 'yellow-path',
           home: [[10,10],[10,13],[13,10],[13,13]],
           stretch: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]]
         },
         {
-          id: 'blue', name: 'Blue', color: '#2563eb', startIdx: 39, pathClass: 'blue-path',
+          id: 'blue', name: 'Blue', color: '#1e88e5', startIdx: 39, pathClass: 'blue-path',
           home: [[10,1],[10,4],[13,1],[13,4]],
           stretch: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
         }
       ];
 
       var state = {
-        mode: 'bots', // 'bots' (Red human, others AI) | 'pass' (all human)
+        mode: 'bots',
         turn: 0,
-        dice: 0,
+        dice: 6,
         rolled: false,
         gameOver: false,
-        // pos: -1 = in home, 0..50 = steps along outer track, 51..56 = home stretch, 57 = finished
         tokens: [
           [-1, -1, -1, -1],
           [-1, -1, -1, -1],
@@ -393,48 +535,28 @@
       var cells = [];
 
       function buildBoard() {
-        boardEl.innerHTML = '';
         cells = [];
         for (var r = 0; r < 15; r++) {
           var row = [];
           for (var c = 0; c < 15; c++) {
             var d = document.createElement('div');
             d.className = 'cell';
-            // 4 corner home yards
-            if (r < 6 && c < 6) d.classList.add('bg-red');
-            else if (r < 6 && c > 8) d.classList.add('bg-green');
-            else if (r > 8 && c > 8) d.classList.add('bg-yellow');
-            else if (r > 8 && c < 6) d.classList.add('bg-blue');
-            else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) {
-              d.style.background = '#022c22';
-              d.style.color = '#fcd34d';
-              if (r === 7 && c === 7) d.textContent = '★';
-            }
             boardEl.appendChild(d);
             row.push(d);
           }
           cells.push(row);
         }
 
-        // Color home token slots white
         for (var p = 0; p < PLAYERS.length; p++) {
           var pl = PLAYERS[p];
-          for (var h = 0; h < pl.home.length; h++) {
-            var hr = pl.home[h][0], hc = pl.home[h][1];
-            cells[hr][hc].className = 'cell';
-            cells[hr][hc].style.background = '#ffffff';
-            cells[hr][hc].style.borderRadius = '50%';
-          }
           for (var s = 0; s < 5; s++) {
             var sr = pl.stretch[s][0], sc = pl.stretch[s][1];
             cells[sr][sc].classList.add(pl.pathClass);
           }
         }
 
-        // Mark track safe squares and entry squares
         for (var i = 0; i < TRACK.length; i++) {
-          var tr = TRACK[i][0], tc = TRACK[i][1];
-          if (SAFE_INDICES[i]) cells[tr][tc].classList.add('safe');
+          if (SAFE_INDICES[i]) cells[TRACK[i][0]][TRACK[i][1]].classList.add('safe');
         }
         cells[TRACK[0][0]][TRACK[0][1]].classList.add('red-path');
         cells[TRACK[13][0]][TRACK[13][1]].classList.add('green-path');
@@ -495,8 +617,15 @@
         var pl = PLAYERS[state.turn];
         document.getElementById('turn-dot').style.background = pl.color;
         document.getElementById('turn-name').textContent = pl.name + "'s Turn";
+
+        for (var y = 0; y < 4; y++) {
+          var yEl = document.getElementById('yard-' + y);
+          if (yEl) yEl.classList.toggle('active-yard', y === state.turn && !state.gameOver);
+        }
+
         var btnDice = document.getElementById('btn-dice');
         btnDice.disabled = state.gameOver || state.rolled || (state.mode === 'bots' && state.turn !== 0);
+        renderDiceFace(state.dice || 6);
 
         var grid = document.getElementById('scores-grid');
         grid.innerHTML = '';
@@ -524,7 +653,6 @@
       function nextTurn() {
         if (state.gameOver) return;
         state.rolled = false;
-        state.dice = 0;
         state.turn = (state.turn + 1) % 4;
         setStatus('Tap dice to roll');
         renderUI();
@@ -544,7 +672,7 @@
           var val = 1 + Math.floor(Math.random() * 6);
           state.dice = val;
           state.rolled = true;
-          btn.textContent = DICE_FACES[val - 1];
+          renderDiceFace(val);
 
           var movable = getMovableTokens(state.turn, val);
           if (!movable.length) {
@@ -557,7 +685,6 @@
           if (state.mode === 'bots' && state.turn !== 0) {
             setStatus('Bot rolled ' + val);
             renderUI();
-            // Simple bot priority: finish/capture > move out of home > furthest token
             var pick = movable[0];
             for (var i = 0; i < movable.length; i++) {
               if (state.tokens[state.turn][movable[i]] === -1) { pick = movable[i]; break; }
@@ -600,7 +727,6 @@
           }
         }
 
-        // Check win
         var finishedCount = 0;
         for (var k = 0; k < 4; k++) if (state.tokens[pIdx][k] === 57) finishedCount++;
         if (finishedCount === 4) {
@@ -627,7 +753,7 @@
 
       function resetGame() {
         state.turn = 0;
-        state.dice = 0;
+        state.dice = 6;
         state.rolled = false;
         state.gameOver = false;
         state.tokens = [
@@ -636,7 +762,6 @@
           [-1, -1, -1, -1],
           [-1, -1, -1, -1]
         ];
-        document.getElementById('btn-dice').textContent = '🎲';
         document.getElementById('winner-banner').classList.add('hidden');
         setStatus('Tap dice to roll');
         renderUI();
