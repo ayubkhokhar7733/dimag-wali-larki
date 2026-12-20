@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Karachi Bike Race | Apni Games</title>
+  <title>Karachi 3D Bike Race | Apni Games</title>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
@@ -12,7 +12,7 @@
     body {
       margin: 0;
       min-height: 100dvh;
-      background: #022c22;
+      background: #021d17;
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
       display: flex;
@@ -22,13 +22,13 @@
 
     .app {
       width: 100%;
-      max-width: 440px;
+      max-width: 520px;
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      background: #0f172a;
+      background: #0b132b;
       position: relative;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.8);
     }
 
     .topbar {
@@ -60,7 +60,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 6px 12px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(11, 19, 43, 0.94);
       font-size: 12px;
       font-weight: 800;
       color: #fef3c7;
@@ -102,7 +102,7 @@
       flex: 1;
       position: relative;
       overflow: hidden;
-      background: #1f2937;
+      background: #0f172a;
     }
 
     canvas {
@@ -114,8 +114,8 @@
     .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      padding: 10px 12px 14px;
+      gap: 12px;
+      padding: 10px 14px 14px;
       background: rgba(2, 44, 34, 0.96);
       border-top: 2px solid #f59e0b;
     }
@@ -130,16 +130,16 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 4px 0 #92400e;
+      touch-action: manipulation;
     }
 
     .ctrl-btn:active { transform: translateY(2px); }
 
-    /* Overlay for Start / Lobby / Game Over */
     .overlay {
       position: absolute;
       inset: 0;
       z-index: 30;
-      background: rgba(2, 44, 34, 0.92);
+      background: rgba(2, 44, 34, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -148,7 +148,7 @@
 
     .card {
       width: 100%;
-      max-width: 350px;
+      max-width: 360px;
       background: #fffbeb;
       color: #022c22;
       border-radius: 20px;
@@ -200,13 +200,13 @@
   <div class="app">
     <div class="topbar">
       <a href="index.html">← Games</a>
-      <span class="title">🏍️ Karachi Bike Race</span>
+      <span class="title">Karachi 3D Bike Race</span>
       <button id="btn-sound" type="button">🔊</button>
     </div>
 
     <div class="hud">
       <span>Dist: <span id="hud-dist">0</span> / 1000m</span>
-      <span>Speed: <span id="hud-spd">45</span> km/h</span>
+      <span>Speed: <span id="hud-spd">55</span> km/h</span>
       <span>Score: <span id="hud-score">0</span></span>
     </div>
 
@@ -215,19 +215,18 @@
     <div class="stage">
       <canvas id="game"></canvas>
 
-      <!-- Start / Online Lobby Overlay -->
       <div id="ov-menu" class="overlay">
         <div class="card">
-          <div style="font-size:44px;">🏍️</div>
-          <h2>Karachi Street Race</h2>
-          <p>Dodge Chingchi, buses, barriers &amp; cows on Shahrah-e-Faisal. Grab Chai ☕ for boost!</p>
+          <div style="font-size:40px;">🏍️</div>
+          <h2>Karachi 3D Street Race</h2>
+          <p>Wide 3D highway with real-time multiplayer riders right beside you on the road! Dodge Chingchi, buses &amp; barriers.</p>
           <input id="inp-name" type="text" maxlength="16" placeholder="Your rider name..." />
-          <button id="btn-solo" type="button" class="btn btn-gold">🏁 Play Solo Race</button>
+          <button id="btn-solo" type="button" class="btn btn-gold">Play Solo 3D Race</button>
 
           <div style="border-top:1px dashed #d1d5db; padding-top:8px; display:flex; flex-direction:column; gap:7px;">
-            <strong style="font-size:12px; color:#065f46;">🌐 Online Multiplayer Race (2-4 Players)</strong>
+            <strong style="font-size:12px; color:#065f46;">Online Multiplayer Race (2-4 Riders)</strong>
             <div id="mp-actions" style="display:flex; flex-direction:column; gap:7px;">
-              <button id="btn-mp-create" type="button" class="btn btn-green">👑 Create Race Room</button>
+              <button id="btn-mp-create" type="button" class="btn btn-green">Create Race Room</button>
               <div class="join-row">
                 <input id="inp-mp-code" type="text" maxlength="4" placeholder="CODE" />
                 <button id="btn-mp-join" type="button" class="btn btn-dark">Join</button>
@@ -236,22 +235,21 @@
             <div id="mp-lobby" class="hidden" style="display:flex; flex-direction:column; gap:7px;">
               <div style="background:#022c22; color:#fcd34d; padding:8px; border-radius:10px; font-weight:800; letter-spacing:4px; font-size:18px;" id="mp-code-val">----</div>
               <div id="mp-players" style="font-size:12px; font-weight:700; color:#065f46;"></div>
-              <button id="btn-mp-wa" type="button" class="btn btn-wa">💬 Share Invite on WhatsApp</button>
-              <button id="btn-mp-start" type="button" class="btn btn-gold hidden">🚀 Start Online Race</button>
-              <div id="mp-wait" class="hidden" style="font-size:12px; font-weight:700; color:#0f766e;">⏳ Waiting for Admin to start...</div>
+              <button id="btn-mp-wa" type="button" class="btn btn-wa">Share Invite on WhatsApp</button>
+              <button id="btn-mp-start" type="button" class="btn btn-gold hidden">Start Online Race</button>
+              <div id="mp-wait" class="hidden" style="font-size:12px; font-weight:700; color:#0f766e;">Waiting for Admin to start...</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Result Overlay -->
       <div id="ov-result" class="overlay hidden">
         <div class="card">
           <div id="res-icon" style="font-size:48px;">🏁</div>
           <h2 id="res-title">Race Finished!</h2>
           <p id="res-desc"></p>
-          <button id="btn-retry" type="button" class="btn btn-gold">🔄 Race Again</button>
-          <button id="btn-back-menu" type="button" class="btn btn-dark">🏠 Menu</button>
+          <button id="btn-retry" type="button" class="btn btn-gold">Race Again</button>
+          <button id="btn-back-menu" type="button" class="btn btn-dark">Menu</button>
         </div>
       </div>
     </div>
@@ -285,117 +283,290 @@
             o.start(); o.stop(this.ctx.currentTime + d);
           } catch (e) {}
         },
-        dodge: function () { this.tone(460, 0.05, 'triangle', 0.08); },
-        chai: function () { this.tone(660, 0.1, 'triangle', 0.14); setTimeout(function () { Sound.tone(880, 0.15, 'triangle', 0.14); }, 70); },
-        crash: function () { this.tone(150, 0.3, 'sawtooth', 0.16); },
+        chai: function () { this.tone(660, 0.1, 'triangle', 0.14); setTimeout(function () { Sound.tone(880, 0.14, 'triangle', 0.14); }, 70); },
+        crash: function () { this.tone(130, 0.35, 'sawtooth', 0.16); },
         win: function () { this.tone(523, 0.12, 'triangle', 0.15); setTimeout(function () { Sound.tone(784, 0.25, 'triangle', 0.16); }, 110); }
       };
 
       var canvas = document.getElementById('game');
       var ctx = canvas.getContext('2d');
-      var W = 400, H = 600;
+      var W = 440, H = 600;
 
       function resize() {
-        var rect = canvas.parentElement.getBoundingClientRect();
-        W = canvas.width = Math.max(280, Math.floor(rect.width));
-        H = canvas.height = Math.max(360, Math.floor(rect.height));
+        var r = canvas.parentElement.getBoundingClientRect();
+        W = canvas.width = Math.max(300, Math.floor(r.width));
+        H = canvas.height = Math.max(360, Math.floor(r.height));
       }
       window.addEventListener('resize', resize);
       resize();
 
       var TARGET_DIST = 1000;
-      var HURDLES = [
-        { icon: '🛺', label: 'Chingchi', speedMul: 0.7 },
-        { icon: '🚌', label: 'Mini Bus', speedMul: 0.85 },
-        { icon: '🚧', label: 'Barrier', speedMul: 0 },
-        { icon: '🐄', label: 'Cow', speedMul: 0.1 }
-      ];
+      var holdLeft = false, holdRight = false;
 
       var state = {
         running: false,
         mode: 'solo',
-        lane: 1, // 0, 1, 2
+        x: 0, // -1 .. +1 across wide 3D road
         dist: 0,
-        score: 0,
         speed: 4.5,
-        scrollY: 0,
-        spawnTimer: 0,
         boostTimer: 0,
-        items: [],
-        // Online
+        score: 0,
+        roadOffset: 0,
+        spawnTimer: 0,
+        obstacles: [],
         roomCode: '',
         isHost: false,
         players: {}
       };
 
-      function getLaneX(lane) {
-        var roadW = W * 0.76;
-        var roadX = (W - roadW) / 2;
-        return roadX + roadW * ((lane + 0.5) / 3);
+      function project(worldX, z) {
+        // z in [0.02 .. 1.0]: 0 = horizon, 1 = bottom camera
+        var horizonY = H * 0.34;
+        var roadBottomW = W * 1.15;
+        var roadTopW = W * 0.08;
+        var p = Math.pow(z, 1.65);
+        var sy = horizonY + (H - horizonY) * p;
+        var rw = roadTopW + (roadBottomW - roadTopW) * p;
+        var sx = W / 2 + worldX * (rw / 2);
+        return { x: sx, y: sy, w: rw, s: p };
       }
 
-      function moveLane(dir) {
-        if (!state.running) return;
-        var next = Math.max(0, Math.min(2, state.lane + dir));
-        if (next !== state.lane) {
-          state.lane = next;
-          Sound.dodge();
+      function drawSky() {
+        var horizonY = H * 0.34;
+        var g = ctx.createLinearGradient(0, 0, 0, horizonY);
+        g.addColorStop(0, '#0f172a');
+        g.addColorStop(0.55, '#7c2d12');
+        g.addColorStop(1, '#f59e0b');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, horizonY + 2);
+
+        // Glowing sun
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+        ctx.beginPath();
+        ctx.arc(W * 0.5, horizonY - 26, 36, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Karachi skyline silhouettes
+        ctx.fillStyle = '#1e293b';
+        var blds = [
+          [0.02, 42, 34], [0.1, 68, 28], [0.19, 48, 42], [0.31, 82, 30],
+          [0.42, 54, 38], [0.56, 76, 32], [0.68, 44, 46], [0.8, 66, 34], [0.9, 50, 42]
+        ];
+        for (var i = 0; i < blds.length; i++) {
+          var bx = blds[i][0] * W;
+          var bh = blds[i][1];
+          var bw = blds[i][2];
+          ctx.fillRect(bx, horizonY - bh, bw, bh);
         }
       }
 
-      function spawnItem() {
-        var lane = Math.floor(Math.random() * 3);
-        if (Math.random() < 0.18) {
-          state.items.push({ lane: lane, y: -40, type: 'chai', icon: '☕', speedMul: 0 });
-        } else {
-          var h = HURDLES[Math.floor(Math.random() * HURDLES.length)];
-          state.items.push({ lane: lane, y: -40, type: 'hurdle', icon: h.icon, speedMul: h.speedMul });
+      function drawRoad3D() {
+        var horizonY = H * 0.34;
+        var bands = 28;
+        for (var i = 0; i < bands; i++) {
+          var z0 = ((i + (state.roadOffset % 1)) / bands);
+          var z1 = ((i + 1 + (state.roadOffset % 1)) / bands);
+          if (z1 > 1.04) z1 = 1.04;
+          var p0 = project(0, Math.max(0.01, z0));
+          var p1 = project(0, Math.max(0.01, z1));
+          var isEven = (Math.floor(i - Math.floor(state.roadOffset)) % 2 === 0);
+
+          // Ground shoulder
+          ctx.fillStyle = isEven ? '#064e3b' : '#065f46';
+          ctx.fillRect(0, p0.y, W, p1.y - p0.y + 1);
+
+          // Wide 3D asphalt trapezoid
+          ctx.fillStyle = isEven ? '#1f2937' : '#293548';
+          ctx.beginPath();
+          ctx.moveTo(p0.x - p0.w / 2, p0.y);
+          ctx.lineTo(p0.x + p0.w / 2, p0.y);
+          ctx.lineTo(p1.x + p1.w / 2, p1.y + 1);
+          ctx.lineTo(p1.x - p1.w / 2, p1.y + 1);
+          ctx.closePath();
+          ctx.fill();
+
+          // Yellow/Green Pakistani curbs
+          var c0 = p0.w * 0.05;
+          var c1 = p1.w * 0.05;
+          ctx.fillStyle = isEven ? '#fbbf24' : '#10b981';
+          ctx.beginPath();
+          ctx.moveTo(p0.x - p0.w / 2 - c0, p0.y);
+          ctx.lineTo(p0.x - p0.w / 2, p0.y);
+          ctx.lineTo(p1.x - p1.w / 2, p1.y + 1);
+          ctx.lineTo(p1.x - p1.w / 2 - c1, p1.y + 1);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(p0.x + p0.w / 2, p0.y);
+          ctx.lineTo(p0.x + p0.w / 2 + c0, p0.y);
+          ctx.lineTo(p1.x + p1.w / 2 + c1, p1.y + 1);
+          ctx.lineTo(p1.x + p1.w / 2, p1.y + 1);
+          ctx.closePath();
+          ctx.fill();
+
+          // Lane dividers (4 wide lanes)
+          if (isEven) {
+            ctx.fillStyle = 'rgba(254, 243, 199, 0.85)';
+            var lanes = [-0.5, 0, 0.5];
+            for (var l = 0; l < lanes.length; l++) {
+              var lx0 = project(lanes[l], z0).x;
+              var lx1 = project(lanes[l], z1).x;
+              var lw0 = Math.max(1, p0.w * 0.008);
+              var lw1 = Math.max(2, p1.w * 0.011);
+              ctx.beginPath();
+              ctx.moveTo(lx0 - lw0, p0.y);
+              ctx.lineTo(lx0 + lw0, p0.y);
+              ctx.lineTo(lx1 + lw1, p1.y + 1);
+              ctx.lineTo(lx1 - lw1, p1.y + 1);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+
+          // Streetlights every few segments
+          if (i % 6 === 0 && z0 > 0.06) {
+            var poleH = 68 * p0.s;
+            var poleW = Math.max(1.5, 4 * p0.s);
+            ctx.fillStyle = '#475569';
+            var lpx = p0.x - p0.w / 2 - c0 * 2.2;
+            var rpx = p0.x + p0.w / 2 + c0 * 2.2;
+            ctx.fillRect(lpx, p0.y - poleH, poleW, poleH);
+            ctx.fillRect(rpx, p0.y - poleH, poleW, poleH);
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(lpx + poleW / 2, p0.y - poleH, Math.max(2, 6 * p0.s), 0, Math.PI * 2);
+            ctx.arc(rpx + poleW / 2, p0.y - poleH, Math.max(2, 6 * p0.s), 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
 
-      function drawRoad() {
-        var roadW = W * 0.76;
-        var roadX = (W - roadW) / 2;
+      function drawBike(sx, sy, scale, color, label, lean) {
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.scale(scale, scale);
+        ctx.rotate((lean || 0) * 0.14);
 
-        // Sidewalks / Karachi street ground
-        ctx.fillStyle = '#064e3b';
-        ctx.fillRect(0, 0, W, H);
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 18, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-        // Passing palm trees & chai lights
-        for (var t = -1; t < 8; t++) {
-          var ty = ((t * 110 + state.scrollY * 1.4) % (H + 110)) - 50;
-          ctx.font = '24px sans-serif';
+        // Rear wheel
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-7, -12, 14, 24);
+
+        // Bike body / fender
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-14, -14);
+        ctx.lineTo(14, -14);
+        ctx.lineTo(10, 6);
+        ctx.lineTo(-10, 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Glowing taillight
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-6, -4, 12, 5);
+
+        // Rider torso
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(-13, -12);
+        ctx.lineTo(13, -12);
+        ctx.lineTo(16, -34);
+        ctx.lineTo(-16, -34);
+        ctx.closePath();
+        ctx.fill();
+
+        // Helmet
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(0, -44, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-9, -46, 18, 5);
+
+        ctx.restore();
+
+        if (label) {
+          ctx.font = 'bold ' + Math.max(10, Math.floor(13 * scale)) + 'px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(t % 2 === 0 ? '🌴' : '💡', roadX / 2, ty);
-          ctx.fillText(t % 2 === 0 ? '🏪' : '🌴', roadX + roadW + (W - roadX - roadW) / 2, ty);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillText(label, sx, sy - 60 * scale);
+        }
+      }
+
+      function drawObstacle(ob) {
+        var pr = project(ob.x, ob.z);
+        var s = 0.25 + pr.s * 1.15;
+        ctx.save();
+        ctx.translate(pr.x, pr.y);
+        ctx.scale(s, s);
+
+        if (ob.type === 'chai') {
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+          ctx.beginPath(); ctx.arc(0, -16, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fffbeb';
+          ctx.fillRect(-10, -24, 20, 18);
+          ctx.fillStyle = '#d97706';
+          ctx.fillRect(-8, -22, 16, 6);
+        } else if (ob.type === 'chingchi') {
+          // Green/Yellow Pakistani Chingchi Rickshaw
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.fillRect(-26, -4, 52, 10);
+          ctx.fillStyle = '#15803d';
+          ctx.fillRect(-24, -44, 48, 38);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-26, -48, 52, 10);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-22, -10, 10, 12);
+          ctx.fillRect(12, -10, 10, 12);
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(-18, -24, 8, 6);
+          ctx.fillRect(10, -24, 8, 6);
+        } else if (ob.type === 'bus') {
+          // Colorful Karachi Mini Bus
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.fillRect(-36, -4, 72, 10);
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(-34, -74, 68, 68);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(-30, -64, 60, 22);
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(-34, -32, 68, 12);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-28, -10, 14, 12);
+          ctx.fillRect(14, -10, 14, 12);
+        } else {
+          // Road barrier
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(-28, -22, 56, 18);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-14, -22, 12, 18);
+          ctx.fillRect(8, -22, 12, 18);
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(-22, -4, 8, 8);
+          ctx.fillRect(14, -4, 8, 8);
         }
 
-        // Yellow & green painted curbs
-        var stripeH = 36;
-        for (var s = -1; s < Math.ceil(H / stripeH) + 2; s++) {
-          var sy = ((s * stripeH + state.scrollY * 2) % (H + stripeH)) - stripeH;
-          ctx.fillStyle = (s % 2 === 0) ? '#fbbf24' : '#10b981';
-          ctx.fillRect(roadX - 10, sy, 10, stripeH);
-          ctx.fillRect(roadX + roadW, sy, 10, stripeH);
-        }
+        ctx.restore();
+      }
 
-        // Asphalt road
-        ctx.fillStyle = '#1f2937';
-        ctx.fillRect(roadX, 0, roadW, H);
-
-        // Dashed lane dividers
-        ctx.fillStyle = '#fef3c7';
-        for (var d = -1; d < 14; d++) {
-          var dy = ((d * 60 + state.scrollY * 2) % (H + 60)) - 60;
-          ctx.fillRect(roadX + roadW / 3 - 2, dy, 4, 28);
-          ctx.fillRect(roadX + (roadW * 2) / 3 - 2, dy, 4, 28);
-        }
+      function spawnObstacle() {
+        var lanes = [-0.72, -0.24, 0.24, 0.72];
+        var x = lanes[Math.floor(Math.random() * lanes.length)];
+        var r = Math.random();
+        var type = r < 0.16 ? 'chai' : (r < 0.46 ? 'chingchi' : (r < 0.76 ? 'bus' : 'barrier'));
+        state.obstacles.push({ x: x, z: 0.04, type: type });
       }
 
       function finishRace(won, msg) {
         state.running = false;
-        if (won) Sound.win();
-        else Sound.crash();
+        if (won) Sound.win(); else Sound.crash();
         document.getElementById('res-icon').textContent = won ? '🏆' : '💥';
         document.getElementById('res-title').textContent = won ? 'Champion Rider!' : 'Crashed!';
         document.getElementById('res-desc').textContent = msg;
@@ -406,80 +577,86 @@
       var lastSync = 0;
       function update() {
         if (!state.running) return;
+        var steer = (holdRight ? 1 : 0) - (holdLeft ? 1 : 0);
+        state.x = Math.max(-0.88, Math.min(0.88, state.x + steer * 0.036));
+
         var diff = Math.min(1, state.dist / TARGET_DIST);
-        var baseSpeed = 4.5 + diff * 5.2;
-        if (state.boostTimer > 0) {
-          state.boostTimer--;
-          baseSpeed += 2.6;
-        }
-        state.speed = baseSpeed;
-        state.scrollY += state.speed * 1.8;
-        state.dist += state.speed * 0.14;
-        state.score = Math.floor(state.dist) + (state.boostTimer > 0 ? 5 : 0);
+        var spd = 4.6 + diff * 4.8 + (state.boostTimer > 0 ? 2.4 : 0);
+        if (state.boostTimer > 0) state.boostTimer--;
+        state.speed = spd;
+        state.roadOffset += spd * 0.045;
+        state.dist += spd * 0.14;
+        state.score = Math.floor(state.dist);
 
         document.getElementById('hud-dist').textContent = Math.min(TARGET_DIST, Math.floor(state.dist));
-        document.getElementById('hud-spd').textContent = Math.floor(state.speed * 14);
+        document.getElementById('hud-spd').textContent = Math.floor(spd * 15);
         document.getElementById('hud-score').textContent = state.score;
 
-        state.spawnTimer -= state.speed;
+        state.spawnTimer -= spd;
         if (state.spawnTimer <= 0) {
-          spawnItem();
-          state.spawnTimer = Math.max(95, 195 - diff * 90);
+          spawnObstacle();
+          state.spawnTimer = Math.max(85, 175 - diff * 75);
         }
 
-        var playerY = H - 82;
-        for (var i = state.items.length - 1; i >= 0; i--) {
-          var it = state.items[i];
-          it.y += state.speed * (1.2 + it.speedMul * 0.3);
-          if (it.lane === state.lane && Math.abs(it.y - playerY) < 34) {
-            if (it.type === 'chai') {
+        for (var i = state.obstacles.length - 1; i >= 0; i--) {
+          var ob = state.obstacles[i];
+          ob.z += spd * 0.0028;
+          if (ob.z >= 0.84 && ob.z <= 0.96 && Math.abs(ob.x - state.x) < 0.24) {
+            if (ob.type === 'chai') {
               Sound.chai();
-              state.boostTimer = 70;
+              state.boostTimer = 65;
               state.score += 50;
-              state.items.splice(i, 1);
+              state.obstacles.splice(i, 1);
               continue;
             } else {
-              finishRace(false, 'You hit a hurdle at ' + Math.floor(state.dist) + 'm! Score: ' + state.score);
+              finishRace(false, 'Crashed at ' + Math.floor(state.dist) + 'm! Score: ' + state.score);
               return;
             }
           }
-          if (it.y > H + 50) state.items.splice(i, 1);
+          if (ob.z > 1.05) state.obstacles.splice(i, 1);
         }
 
         if (state.dist >= TARGET_DIST) {
-          finishRace(true, 'You finished the 1000m Karachi Street Race! Score: ' + state.score);
+          finishRace(true, 'You finished the 1000m Karachi 3D Street Race! Score: ' + state.score);
           return;
         }
 
-        if (state.mode === 'online' && Date.now() - lastSync > 350) {
+        if (state.mode === 'online' && Date.now() - lastSync > 220) {
           lastSync = Date.now();
           pushOnlineProgress('racing');
         }
       }
 
       function render() {
-        drawRoad();
+        drawSky();
+        drawRoad3D();
 
-        // Draw hurdles & chai
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        for (var i = 0; i < state.items.length; i++) {
-          var it = state.items[i];
-          ctx.font = it.type === 'chai' ? '30px sans-serif' : '38px sans-serif';
-          ctx.fillText(it.icon, getLaneX(it.lane), it.y);
+        // Sort obstacles back to front
+        state.obstacles.sort(function (a, b) { return a.z - b.z; });
+        for (var i = 0; i < state.obstacles.length; i++) drawObstacle(state.obstacles[i]);
+
+        // Render live online opponent riders right on the 3D road!
+        if (state.mode === 'online') {
+          var keys = Object.keys(state.players);
+          var colors = ['#38bdf8', '#a855f7', '#22c55e'];
+          var ci = 0;
+          for (var k = 0; k < keys.length; k++) {
+            if (keys[k] === myId) continue;
+            var op = state.players[keys[k]];
+            var dDiff = (op.dist || 0) - state.dist; // positive = ahead
+            var oz = Math.max(0.08, Math.min(0.95, 0.88 - dDiff * 0.008));
+            if (dDiff > -15 && dDiff < 120) {
+              var pr = project(op.x || 0, oz);
+              drawBike(pr.x, pr.y, 0.35 + pr.s * 0.9, colors[ci % colors.length], op.name, 0);
+            }
+            ci++;
+          }
         }
 
-        // Draw player bike
-        var px = getLaneX(state.lane);
-        var py = H - 82;
-        if (state.boostTimer > 0) {
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
-          ctx.beginPath();
-          ctx.arc(px, py, 30, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.font = '40px sans-serif';
-        ctx.fillText('🏍️', px, py);
+        // Player bike in foreground
+        var myPr = project(state.x, 0.92);
+        var lean = (holdRight ? 1 : 0) - (holdLeft ? 1 : 0);
+        drawBike(myPr.x, myPr.y, state.boostTimer > 0 ? 1.25 : 1.15, '#f59e0b', '', lean);
       }
 
       function loop() {
@@ -491,13 +668,13 @@
       function startRace(mode) {
         state.mode = mode;
         state.running = true;
-        state.lane = 1;
+        state.x = 0;
         state.dist = 0;
-        state.score = 0;
-        state.speed = 4.5;
+        state.speed = 4.6;
         state.boostTimer = 0;
-        state.spawnTimer = 60;
-        state.items = [];
+        state.score = 0;
+        state.spawnTimer = 50;
+        state.obstacles = [];
         document.getElementById('ov-menu').classList.add('hidden');
         document.getElementById('ov-result').classList.add('hidden');
         document.getElementById('race-bars').classList.toggle('hidden', mode !== 'online');
@@ -535,7 +712,10 @@
         if (!roomRef) return;
         var nm = document.getElementById('inp-name').value.trim() || 'Rider';
         roomRef.child('players/' + myId).set({
-          name: nm, dist: Math.min(TARGET_DIST, Math.floor(state.dist)), status: status || 'racing'
+          name: nm,
+          dist: Math.min(TARGET_DIST, Math.floor(state.dist)),
+          x: Math.round(state.x * 100) / 100,
+          status: status || 'racing'
         }).catch(function () {});
       }
 
@@ -545,13 +725,13 @@
         var keys = Object.keys(state.players);
         for (var i = 0; i < keys.length; i++) {
           var p = state.players[keys[i]];
-          var pct = Math.min(100, (p.dist / TARGET_DIST) * 100);
+          var pct = Math.min(100, ((p.dist || 0) / TARGET_DIST) * 100);
           var row = document.createElement('div');
           row.className = 'rbar-row';
           row.innerHTML =
-            '<span style="width:68px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + p.name + '</span>' +
+            '<span style="width:74px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + p.name + '</span>' +
             '<div class="rbar-track"><div class="rbar-fill" style="width:' + pct + '%;"></div></div>' +
-            '<span style="width:42px; text-align:right;">' + (p.status === 'crashed' ? '💥' : p.dist + 'm') + '</span>';
+            '<span style="width:42px; text-align:right;">' + (p.status === 'crashed' ? '💥' : (p.dist || 0) + 'm') + '</span>';
           wrap.appendChild(row);
         }
         var lob = document.getElementById('mp-players');
@@ -586,7 +766,7 @@
         var d = ensureDb();
         if (!d) return;
         var init = { started: false, players: {} };
-        init.players[myId] = { name: nm, dist: 0, status: 'waiting' };
+        init.players[myId] = { name: nm, dist: 0, x: 0, status: 'waiting' };
         d.ref('bike_rooms/' + code).set(init).then(function () {
           document.getElementById('mp-code-val').textContent = code;
           document.getElementById('mp-actions').classList.add('hidden');
@@ -604,7 +784,7 @@
         var nm = document.getElementById('inp-name').value.trim() || 'Rider';
         var d = ensureDb();
         if (!d) return;
-        d.ref('bike_rooms/' + code + '/players/' + myId).set({ name: nm, dist: 0, status: 'waiting' }).then(function () {
+        d.ref('bike_rooms/' + code + '/players/' + myId).set({ name: nm, dist: 0, x: 0, status: 'waiting' }).then(function () {
           document.getElementById('mp-code-val').textContent = code;
           document.getElementById('mp-actions').classList.add('hidden');
           document.getElementById('mp-lobby').classList.remove('hidden');
@@ -619,24 +799,25 @@
 
       document.getElementById('btn-mp-wa').onclick = function () {
         var url = window.location.origin + window.location.pathname + '?room=' + encodeURIComponent(state.roomCode);
-        window.open('https://wa.me/?text=' + encodeURIComponent('Join my Karachi Street Bike Race! 🏍️\nRoom Code: ' + state.roomCode + '\nLink: ' + url), '_blank');
+        window.open('https://wa.me/?text=' + encodeURIComponent('Join my Karachi 3D Bike Race! 🏍️\nRoom Code: ' + state.roomCode + '\nLink: ' + url), '_blank');
       };
 
-      // Controls
-      document.getElementById('btn-left').onclick = function () { moveLane(-1); };
-      document.getElementById('btn-right').onclick = function () { moveLane(1); };
-      window.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLane(-1);
-        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveLane(1);
-      });
+      // Hold steering buttons
+      var bL = document.getElementById('btn-left'), bR = document.getElementById('btn-right');
+      bL.addEventListener('pointerdown', function () { holdLeft = true; });
+      bL.addEventListener('pointerup', function () { holdLeft = false; });
+      bL.addEventListener('pointerleave', function () { holdLeft = false; });
+      bR.addEventListener('pointerdown', function () { holdRight = true; });
+      bR.addEventListener('pointerup', function () { holdRight = false; });
+      bR.addEventListener('pointerleave', function () { holdRight = false; });
 
-      var touchStartX = null;
-      canvas.addEventListener('touchstart', function (e) { touchStartX = e.touches[0].clientX; });
-      canvas.addEventListener('touchend', function (e) {
-        if (touchStartX === null) return;
-        var dx = e.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(dx) > 25) moveLane(dx < 0 ? -1 : 1);
-        touchStartX = null;
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') holdLeft = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') holdRight = true;
+      });
+      window.addEventListener('keyup', function (e) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') holdLeft = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') holdRight = false;
       });
 
       document.getElementById('btn-solo').onclick = function () { startRace('solo'); };
@@ -651,7 +832,6 @@
         this.textContent = Sound.muted ? '🔇' : '🔊';
       };
 
-      // Restore name & ?room=XXXX
       try {
         var saved = window.localStorage.getItem('dwl_name');
         if (saved) document.getElementById('inp-name').value = saved;
