@@ -1,0 +1,3367 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>دماغ والی لڑکی | Dimag Wali Larki</title>
+  <meta name="description" content="Play Dimag Wali Larki online with friends: Location, Thing, Animal, Place." />
+
+  <!-- Non-blocking Google Fonts (works offline/local with system Urdu & English fallbacks) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #022c22;
+      --bg-mid: #064e3b;
+      --emerald: #047857;
+      --emerald-light: #10b981;
+      --gold: #f59e0b;
+      --gold-light: #fcd34d;
+      --gold-dark: #d97706;
+      --cream: #fffbeb;
+      --cream-border: rgba(217, 119, 6, 0.35);
+      --text-dark: #064e3b;
+      --danger: #e11d48;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      background: #011c16;
+      background-image: radial-gradient(circle at top, #065f46 0%, #022c22 65%, #011c16 100%);
+      color: #f8fafc;
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', 'Geeza Pro', 'Urdu Typesetting', system-ui, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+      touch-action: manipulation;
+    }
+
+    html[dir="ltr"] body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    .font-en {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    .font-title-ur {
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', 'Geeza Pro', 'Urdu Typesetting', serif;
+      line-height: 1.9;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      background-image:
+        radial-gradient(rgba(251, 191, 36, 0.11) 1.5px, transparent 1.5px),
+        linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      background-size: 24px 24px, 100% 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.7);
+    }
+
+    .geo-accent {
+      height: 5px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #f59e0b 0px, #f59e0b 14px,
+        #10b981 14px, #10b981 28px,
+        #fcd34d 28px, #fcd34d 42px,
+        #047857 42px, #047857 56px
+      );
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(2, 44, 34, 0.94);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.28);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      color: #022c22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .brand-title {
+      color: #fcd34d;
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .chat-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #e11d48;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Answer Approve / Reject / Challenge Controls */
+    .ans-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .act-btn {
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #064e3b;
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .act-btn:active { transform: scale(0.92); }
+    .act-btn.approve-active { background: #10b981; color: #fff; border-color: #059669; }
+    .act-btn.reject-active { background: #e11d48; color: #fff; border-color: #be123c; }
+    .act-btn.challenge-active { background: #f59e0b; color: #1c1917; border-color: #d97706; }
+
+    .ans-row.challenged {
+      background: rgba(245, 158, 11, 0.14);
+      border-radius: 8px;
+      padding: 6px;
+      margin: 2px -6px;
+    }
+
+    .challenge-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: #b45309;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* In-Game Chat Drawer */
+    .chat-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(1, 28, 22, 0.65);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+
+    .chat-sheet {
+      width: 100%;
+      max-width: 430px;
+      height: 70dvh;
+      background: #022c22;
+      border-top: 2px solid #fbbf24;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(6, 78, 59, 0.9);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-msg {
+      max-width: 85%;
+      padding: 8px 11px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: #fffbeb;
+      color: #022c22;
+      align-self: flex-start;
+      word-break: break-word;
+    }
+
+    .chat-msg.mine {
+      background: #d1fae5;
+      align-self: flex-end;
+    }
+
+    .chat-msg.system {
+      align-self: center;
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      max-width: 96%;
+      text-align: center;
+    }
+
+    .chat-meta {
+      font-size: 10px;
+      font-weight: 800;
+      color: #065f46;
+      margin-bottom: 2px;
+    }
+
+    .chat-msg audio {
+      width: 210px;
+      max-width: 100%;
+      height: 34px;
+      margin-top: 4px;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      background: rgba(6, 78, 59, 0.95);
+      border-top: 1px solid rgba(251, 191, 36, 0.28);
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      font-size: 15px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid #10b981;
+      background: #fff;
+      color: #022c22;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .chat-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chat-action-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: none;
+      background: #25d366;
+      color: #022c22;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 211, 102, 0.35);
+    }
+
+    .chat-action-btn:active { transform: scale(0.92); }
+    .chat-action-btn.recording {
+      background: #e11d48 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.75);
+      animation: pulseRed 1s infinite;
+    }
+
+    .chat-rec-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(225, 29, 72, 0.22);
+      border-top: 1px solid rgba(225, 29, 72, 0.55);
+      color: #fecdd3;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f43f5e;
+      animation: pulseRed 0.9s infinite;
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.75); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+    }
+
+    .chat-emotes {
+      display: flex;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(2, 44, 34, 0.96);
+      border-top: 1px solid rgba(251, 191, 36, 0.2);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .emote-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 10px;
+      font-size: 18px;
+      padding: 4px 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .emote-btn:active { transform: scale(0.9); background: rgba(251, 191, 36, 0.28); }
+
+    .icon-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      background: rgba(251, 191, 36, 0.14);
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+
+    .main-area {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 30px;
+    }
+
+    .screen {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .hidden { display: none !important; }
+
+    .cream-card {
+      background: var(--cream);
+      color: var(--text-dark);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--cream-border);
+      padding: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+    }
+
+    .dark-card {
+      background: rgba(2, 44, 34, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .hero-box {
+      text-align: center;
+      padding: 4px 4px 0;
+    }
+
+    .hero-emblem {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 6px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 65%, #d97706 100%);
+      border: 2px solid #fef3c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.35);
+      animation: floatY 3s ease-in-out infinite;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 27px;
+      color: #fcd34d;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-sub {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: #d1fae5;
+      opacity: 0.94;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: #064e3b;
+      margin-bottom: 5px;
+    }
+
+    .text-input {
+      width: 100%;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 2px solid #a7f3d0;
+      background: #ffffff;
+      color: #022c22;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .text-input:focus {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    }
+
+    .text-input:disabled {
+      opacity: 0.62;
+      background: #e5e7eb;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+
+    .avatar-btn {
+      height: 42px;
+      border-radius: 12px;
+      border: 2px solid #d1fae5;
+      background: #ffffff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .avatar-btn.active {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      transform: scale(1.06);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 55%, #d97706 100%);
+      color: #1c1917;
+      box-shadow: 0 4px 0 #92400e, 0 8px 18px rgba(217, 119, 6, 0.35);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #10b981 0%, #059669 60%, #047857 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #064e3b, 0 8px 18px rgba(5, 150, 105, 0.35);
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(180deg, #25d366 0%, #16a34a 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #14532d;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fef3c7;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+    }
+
+    .btn-sm {
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
+
+    .btn-pulse { animation: pulseGold 1.4s infinite; }
+
+    .pill-row { display: grid; gap: 8px; }
+    .pill-row-2 { grid-template-columns: repeat(2, 1fr); }
+    .pill-row-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .pill-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 2px solid #d1fae5;
+      background: #ffffff;
+      color: #065f46;
+      font-weight: 700;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #1c1917;
+    }
+
+    .join-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .join-row input {
+      flex: 1;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-align: center;
+    }
+
+    .join-row button {
+      width: auto;
+      padding: 0 18px;
+      flex-shrink: 0;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .conn-ok { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .conn-wait { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .room-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #022c22;
+      border: 2px dashed #fbbf24;
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+
+    .room-code-val {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      color: #fcd34d;
+    }
+
+    .slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #d1fae5;
+      color: #022c22;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .slot-row.empty {
+      background: rgba(255, 255, 255, 0.5);
+      border-style: dashed;
+      color: #6b7280;
+    }
+
+    .badge-host {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-ready {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tip-banner {
+      background: rgba(251, 191, 36, 0.13);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #fde68a;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .round-badge {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fcd34d;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .timer-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: #6ee7b7;
+    }
+
+    .race-note {
+      font-size: 11px;
+      color: #a7f3d0;
+      text-align: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .players-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .strip-cell {
+      background: rgba(6, 78, 59, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .strip-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: #ecfdf5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .strip-dots {
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #022c22;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .dot.filled {
+      background: #fbbf24;
+      border-color: #fef3c7;
+    }
+
+    .letter-banner {
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 55%, #f59e0b 100%);
+      color: #022c22;
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .letter-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      background: #022c22;
+      color: #fcd34d;
+      border: 2px solid #fef3c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .cat-card {
+      background: var(--cream);
+      color: var(--text-dark);
+      border-radius: 16px;
+      padding: 11px 12px;
+      border: 1px solid var(--cream-border);
+    }
+
+    .cat-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #064e3b;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ans-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-top: 1px solid #e5e7eb;
+      font-size: 13px;
+    }
+
+    .ans-row:first-of-type { border-top: none; }
+
+    .ans-player {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ans-word {
+      font-weight: 700;
+      color: #022c22;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .score-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-10 { background: #d1fae5; color: #065f46; }
+    .pill-5  { background: #fef3c7; color: #92400e; }
+    .pill-0  { background: #ffe4e6; color: #9f1239; }
+    .pill-empty { background: #f3f4f6; color: #6b7280; }
+
+    .sb-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .sb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #d1fae5;
+      color: #064e3b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .sb-item.leader {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .podium-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--cream);
+      color: #022c22;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .podium-card.first {
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 55%, #f59e0b 100%);
+      border: 2px solid #fef3c7;
+    }
+
+    .share-preview-wrap {
+      margin: 4px auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+      max-width: 100%;
+    }
+
+    .share-preview-wrap canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 44, 34, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(5px);
+    }
+
+    .overlay-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--cream);
+      color: #022c22;
+      border-radius: 24px;
+      padding: 22px 18px;
+      text-align: center;
+      border: 2px solid #fbbf24;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.28s ease-out;
+    }
+
+    .spinner-box {
+      width: 130px;
+      height: 130px;
+      margin: 12px auto;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      padding: 6px;
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.4);
+    }
+
+    .spinner-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      background: #022c22;
+      color: #fcd34d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      font-weight: 800;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 390px;
+      z-index: 80;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.25s ease-out;
+    }
+
+    .toast-info { background: #fbbf24; color: #022c22; }
+    .toast-err  { background: #e11d48; color: #ffffff; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      pointer-events: none;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 4px 0 #92400e, 0 0 0 0 rgba(251, 191, 36, 0.6); }
+      50% { box-shadow: 0 4px 0 #92400e, 0 0 0 10px rgba(251, 191, 36, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <div class="app-shell">
+    <div class="geo-accent"></div>
+
+    <header class="top-header">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+          </svg>
+        </div>
+        <span id="hdr-title" class="brand-title">دماغ والی لڑکی</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-header-exit" type="button" class="icon-btn hidden" aria-label="Exit to Home" title="Exit to Home">🏠</button>
+        <button id="btn-chat-toggle" type="button" class="icon-btn" style="position:relative;" aria-label="Chat">
+          <span>💬</span>
+          <span id="chat-badge" class="chat-badge hidden">0</span>
+        </button>
+        <button id="btn-lang" type="button" class="icon-btn font-en">EN</button>
+        <button id="btn-sound" type="button" class="icon-btn" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <main class="main-area">
+
+      <!-- SCREEN 1: HOME -->
+      <section id="screen-home" class="screen">
+        <div class="hero-box">
+          <div class="hero-emblem">
+            <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
+              <path d="M12 40L8 20L21 29L32 14L43 29L56 20L52 40H12Z" fill="#022c22"/>
+              <rect x="12" y="44" width="40" height="6" rx="3" fill="#022c22"/>
+              <circle cx="32" cy="9" r="3.5" fill="#fffbeb"/>
+              <circle cx="8" cy="15" r="2.5" fill="#fffbeb"/>
+              <circle cx="56" cy="15" r="2.5" fill="#fffbeb"/>
+            </svg>
+          </div>
+          <h1 id="home-title" class="hero-title font-title-ur">دماغ والی لڑکی</h1>
+          <p id="home-sub" class="hero-sub">انسان، چیز، جانور، جگہ — دوستوں کے ساتھ لائیو کھیلیں!</p>
+        </div>
+
+        <div class="cream-card" style="display:flex; flex-direction:column; gap:11px;">
+          <div>
+            <label id="lbl-name" class="field-label" for="inp-name">آپ کا نام</label>
+            <input id="inp-name" class="text-input" type="text" maxlength="16" placeholder="اپنا نام لکھیں..." />
+          </div>
+          <div>
+            <span id="lbl-avatar" class="field-label">اپنا آئیکون منتخب کریں</span>
+            <div id="avatar-grid" class="avatar-grid"></div>
+          </div>
+        </div>
+
+        <div class="cream-card" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="field-label" style="margin-bottom:0;">
+            <span id="lbl-online-sec">🌐 آن لائن ملٹی پلیئر (2 تا 4 کھلاڑی)</span>
+          </div>
+
+          <button id="btn-create-room" type="button" class="btn btn-gold">
+            <span>👑</span>
+            <span id="txt-create-room">نیا آن لائن روم بنائیں</span>
+          </button>
+
+          <div class="join-row">
+            <input id="inp-room-code" class="text-input font-en" type="text" maxlength="4" placeholder="ABCD" />
+            <button id="btn-join-room" type="button" class="btn btn-emerald">
+              <span id="txt-join-room">شامل ہوں</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-mode-bots" type="button" class="btn btn-glass">
+          <span>🤖</span>
+          <span id="txt-mode-bots">بوٹس کے ساتھ کھیلیں (4 کھلاڑی - آف لائن)</span>
+        </button>
+
+        <a href="index.html" class="btn btn-glass btn-sm" style="text-decoration:none;">
+          <span>←</span>
+          <span id="txt-play-ludo">تمام گیمز (All Games)</span>
+        </a>
+
+        <div class="tip-banner">
+          <span>💡</span>
+          <span id="txt-wa-tip">دوستوں کو WhatsApp پر لنک یا 4 حروف کا کوڈ بھیجیں۔ لنک کھولتے ہی کوڈ خود لگ جائے گا!</span>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: ONLINE LOBBY -->
+      <section id="screen-lobby" class="screen hidden">
+        <div class="dark-card" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span id="lbl-room-code" style="font-size:12px; font-weight:700; color:#d1fae5;">روم کوڈ دوستوں کو بھیجیں:</span>
+            <span id="conn-pill" class="conn-pill conn-wait">
+              <span class="conn-dot"></span>
+              <span id="conn-text">جوڑ رہا ہے...</span>
+            </span>
+          </div>
+
+          <div class="room-code-box">
+            <span id="lobby-code-val" class="room-code-val font-en">ABCD</span>
+            <button id="btn-copy-code" type="button" class="btn btn-gold btn-sm" style="width:auto;">
+              <span>📋</span>
+              <span id="txt-copy-code">کاپی</span>
+            </button>
+          </div>
+
+          <button id="btn-share-wa" type="button" class="btn btn-whatsapp btn-sm">
+            <span>💬</span>
+            <span id="txt-share-wa">WhatsApp پر لنک اور کوڈ شیئر کریں</span>
+          </button>
+        </div>
+
+        <div class="cream-card" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="field-label" style="margin-bottom:0;">
+            <span id="lbl-lobby-players">کھلاڑی (زیادہ سے زیادہ 4)</span>
+            <span id="lobby-count" class="font-en" style="color:#d97706;">1 / 4</span>
+          </div>
+          <div id="lobby-slots" class="slot-list"></div>
+        </div>
+
+        <div id="host-settings-card" class="cream-card" style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <span id="lbl-alpha" class="field-label">حروف کی زبان (صرف ایڈمن)</span>
+            <div class="pill-row pill-row-2">
+              <button type="button" class="pill-btn active" data-alpha="ur">اردو (ا، ب، پ)</button>
+              <button type="button" class="pill-btn font-en" data-alpha="en">English (A-Z)</button>
+            </div>
+          </div>
+          <div>
+            <span id="lbl-rounds" class="field-label">راؤنڈز کی تعداد</span>
+            <div class="pill-row pill-row-3">
+              <button type="button" class="pill-btn font-en" data-rounds="3">3</button>
+              <button type="button" class="pill-btn active font-en" data-rounds="5">5</button>
+              <button type="button" class="pill-btn font-en" data-rounds="7">7</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-start-online" type="button" class="btn btn-gold">
+          <span>🚀</span>
+          <span id="txt-start-online">گیم شروع کریں</span>
+        </button>
+        <div id="guest-wait-box" class="dark-card hidden" style="text-align:center; font-size:13px; font-weight:700; color:#fcd34d;">
+          ⏳ <span id="txt-guest-wait">ایڈمن کے گیم شروع کرنے کا انتظار...</span>
+        </div>
+
+        <button id="btn-leave-lobby" type="button" class="btn btn-glass btn-sm">
+          <span id="txt-leave-lobby">روم چھوڑیں</span>
+        </button>
+      </section>
+
+      <!-- SCREEN 3: GAMEPLAY -->
+      <section id="screen-game" class="screen hidden">
+        <div class="dark-card">
+          <div class="timer-row">
+            <span id="game-round-badge" class="round-badge">راؤنڈ 1 / 5</span>
+            <span id="game-conn-mini" class="conn-pill conn-ok hidden" style="font-size:10px; padding:2px 8px;">● LIVE</span>
+            <span id="game-timer" class="timer-text font-en">0s</span>
+          </div>
+          <div id="game-race-note" class="race-note">پہلے 4 جوابات لکھ کر "ہو گیا" دبائیں — سب کے لیے وقت رک جائے گا!</div>
+          <div id="players-strip" class="players-strip"></div>
+        </div>
+
+        <div class="letter-banner">
+          <div>
+            <div id="lbl-target-letter" style="font-size:12px; font-weight:800; opacity:0.8;">اس راؤنڈ کا حرف</div>
+            <div id="lbl-target-hint" style="font-size:12px; font-weight:700; opacity:0.85;">تمام 4 نام اسی حرف سے لکھیں</div>
+          </div>
+          <div id="target-letter-box" class="letter-box">ل</div>
+        </div>
+
+        <div class="cream-card" style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label class="field-label" for="inp-location"><span>👤 <span id="lbl-cat-location">انسان کا نام</span></span></label>
+            <input id="inp-location" class="text-input game-inp" type="text" autocomplete="off" />
+          </div>
+          <div>
+            <label class="field-label" for="inp-thing"><span>📦 <span id="lbl-cat-thing">چیز کا نام</span></span></label>
+            <input id="inp-thing" class="text-input game-inp" type="text" autocomplete="off" />
+          </div>
+          <div>
+            <label class="field-label" for="inp-animal"><span>🦁 <span id="lbl-cat-animal">جانور کا نام</span></span></label>
+            <input id="inp-animal" class="text-input game-inp" type="text" autocomplete="off" />
+          </div>
+          <div>
+            <label class="field-label" for="inp-place"><span>🏛️ <span id="lbl-cat-place">جگہ کا نام</span></span></label>
+            <input id="inp-place" class="text-input game-inp" type="text" autocomplete="off" />
+          </div>
+        </div>
+
+        <button id="btn-done" type="button" class="btn btn-gold" disabled>
+          <span>🔔</span>
+          <span id="txt-done-btn">ہو گیا! سب کو روکیں!</span>
+        </button>
+        <button id="btn-admin-force-stop" type="button" class="btn btn-glass btn-sm hidden">
+          <span>⏭️</span>
+          <span id="txt-admin-force-stop">ایڈمن: راؤنڈ روکیں / نتائج دکھائیں</span>
+        </button>
+      </section>
+
+      <!-- SCREEN 4: REVEAL & SCORING -->
+      <section id="screen-reveal" class="screen hidden">
+        <div class="dark-card" style="text-align:center;">
+          <div id="reveal-reason" style="font-size:13px; font-weight:800; color:#fcd34d; margin-bottom:6px;"></div>
+          <div style="display:inline-flex; align-items:center; gap:8px;">
+            <span id="lbl-rev-letter" style="font-size:13px; color:#d1fae5;">حرف:</span>
+            <span id="rev-letter-pill" style="background:#fbbf24; color:#022c22; padding:2px 12px; border-radius:10px; font-weight:800; font-size:18px;">ل</span>
+          </div>
+        </div>
+
+        <div id="reveal-cats" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+        <div class="cream-card">
+          <div id="lbl-scoreboard" class="field-label" style="margin-bottom:8px;">مجموعی اسکور بورڈ</div>
+          <div id="reveal-sb" class="sb-grid"></div>
+        </div>
+
+        <button id="btn-next-round" type="button" class="btn btn-gold">
+          <span>➡️</span>
+          <span id="txt-next-round">اگلا راؤنڈ شروع کریں</span>
+        </button>
+        <div id="reveal-wait-admin" class="dark-card hidden" style="text-align:center; font-size:13px; font-weight:700; color:#fcd34d;">
+          ⏳ <span id="txt-wait-admin">ایڈمن کے اگلا راؤنڈ شروع کرنے کا انتظار...</span>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: WINNER PODIUM -->
+      <section id="screen-podium" class="screen hidden" style="text-align:center;">
+        <div style="padding:8px 0 2px;">
+          <div style="font-size:50px; margin-bottom:2px;">👑</div>
+          <h2 id="pod-title" class="hero-title font-title-ur">مبارکباد!</h2>
+          <p id="pod-sub" class="hero-sub">اصل دماغ والی لڑکی / دماغ کا بادشاہ!</p>
+        </div>
+
+        <div id="podium-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+        <div class="share-preview-wrap">
+          <canvas id="win-card-canvas" width="800" height="960"></canvas>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:2px;">
+          <button id="btn-share-win-img" type="button" class="btn btn-emerald">
+            <span>📸</span>
+            <span id="txt-share-win-img">جیت کا کارڈ شیئر کریں</span>
+          </button>
+          <button id="btn-download-win-img" type="button" class="btn btn-gold btn-sm">
+            <span>⬇️</span>
+            <span id="txt-download-win-img">اسکرین شاٹ ڈاؤن لوڈ کریں (PNG)</span>
+          </button>
+          <button id="btn-share-win-wa" type="button" class="btn btn-whatsapp btn-sm">
+            <span>💬</span>
+            <span id="txt-share-win-wa">نتیجہ WhatsApp پر بھیجیں</span>
+          </button>
+          <button id="btn-play-again" type="button" class="btn btn-gold">
+            <span>🔄</span>
+            <span id="txt-play-again">دوبارہ کھیلیں</span>
+          </button>
+          <button id="btn-pod-home" type="button" class="btn btn-glass btn-sm">
+            <span>🏠</span>
+            <span id="txt-pod-home">ہوم اسکرین</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- OVERLAYS -->
+  <div id="ov-spinner" class="overlay hidden">
+    <div style="text-align:center;">
+      <div id="spin-round" style="color:#fcd34d; font-weight:800; font-size:15px;">راؤنڈ 1 / 5</div>
+      <div class="spinner-box">
+        <div id="spin-letter" class="spinner-inner">ا</div>
+      </div>
+      <div id="spin-status" style="color:#ecfdf5; font-weight:700; font-size:14px;">حرف منتخب ہو رہا ہے...</div>
+    </div>
+  </div>
+
+  <div id="ov-stopped" class="overlay hidden">
+    <div class="overlay-box">
+      <div style="font-size:48px; margin-bottom:6px;">🔔</div>
+      <h3 id="stop-title" style="margin:0 0 8px; font-size:20px; color:#022c22;">راؤنڈ رک گیا!</h3>
+      <p id="stop-desc" style="margin:0; font-size:14px; font-weight:700; color:#065f46;"></p>
+    </div>
+  </div>
+
+  <!-- CHAT & VOICE MESSAGE DRAWER -->
+  <div id="chat-backdrop" class="chat-backdrop hidden">
+    <div class="chat-sheet">
+      <div class="chat-header">
+        <div>
+          <div id="chat-title" style="font-weight:800; color:#fcd34d; font-size:14px;">💬 گیم چیٹ</div>
+          <div id="chat-sub" style="font-size:10px; color:#a7f3d0;">صرف اس گیم تک — گیم ختم ہونے پر حذف</div>
+        </div>
+        <button id="btn-chat-close" type="button" class="icon-btn" style="height:30px;">✕</button>
+      </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <div id="chat-emotes" class="chat-emotes">
+        <button type="button" class="emote-btn">😂</button>
+        <button type="button" class="emote-btn">🤣</button>
+        <button type="button" class="emote-btn">😍</button>
+        <button type="button" class="emote-btn">🔥</button>
+        <button type="button" class="emote-btn">👏</button>
+        <button type="button" class="emote-btn">👑</button>
+        <button type="button" class="emote-btn">😎</button>
+        <button type="button" class="emote-btn">😭</button>
+        <button type="button" class="emote-btn">🚩</button>
+        <button type="button" class="emote-btn">❤️</button>
+        <button type="button" class="emote-btn">🎉</button>
+        <button type="button" class="emote-btn">👍</button>
+        <button type="button" class="emote-btn">🤔</button>
+        <button type="button" class="emote-btn">😜</button>
+      </div>
+      <div id="chat-rec-status" class="chat-rec-status hidden">
+        <span class="rec-dot"></span>
+        <span id="chat-rec-text">Recording... 0s</span>
+      </div>
+      <div class="chat-input-bar">
+        <input id="inp-chat-msg" type="text" maxlength="200" placeholder="پیغام لکھیں..." style="border-radius:999px; padding:10px 16px;" />
+        <button id="btn-chat-action" type="button" class="chat-action-btn" title="Voice / Send">🎤</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SoundFX = {
+        ctx: null,
+        muted: false,
+        init: function () {
+          try {
+            if (!this.ctx) {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          } catch (e) {}
+        },
+        tone: function (freq, dur, type, vol, delay) {
+          if (this.muted) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            var now = this.ctx.currentTime + (delay || 0);
+            var osc = this.ctx.createOscillator();
+            var gain = this.ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(vol || 0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur);
+          } catch (e) {}
+        },
+        click: function () { this.tone(600, 0.05, 'triangle', 0.1); },
+        tick: function () { this.tone(420 + Math.random() * 180, 0.04, 'sine', 0.08); },
+        reveal: function () {
+          this.tone(523, 0.12, 'triangle', 0.14, 0);
+          this.tone(659, 0.12, 'triangle', 0.14, 0.09);
+          this.tone(784, 0.24, 'triangle', 0.16, 0.18);
+        },
+        buzzer: function () {
+          this.tone(330, 0.18, 'sawtooth', 0.15, 0);
+          this.tone(240, 0.3, 'sawtooth', 0.15, 0.17);
+        },
+        fanfare: function () {
+          var notes = [523, 659, 784, 1046, 784, 1046];
+          var times = [0, 0.11, 0.22, 0.34, 0.48, 0.6];
+          for (var i = 0; i < notes.length; i++) {
+            this.tone(notes[i], 0.22, 'triangle', 0.15, times[i]);
+          }
+        }
+      };
+
+      function safeSave(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) {}
+      }
+      function safeLoad(key, fallback) {
+        try {
+          var v = window.localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) { return fallback; }
+      }
+      function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+            return true;
+          }
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch (e) { return false; }
+      }
+
+      var TEXT = {
+        ur: {
+          title: 'دماغ والی لڑکی',
+          sub: 'انسان، چیز، جانور، جگہ — دوستوں کے ساتھ لائیو کھیلیں!',
+          name: 'آپ کا نام',
+          namePh: 'اپنا نام لکھیں...',
+          avatar: 'اپنا آئیکون منتخب کریں',
+          onlineSec: '🌐 آن لائن ملٹی پلیئر (2 تا 4 کھلاڑی)',
+          createRoom: 'نیا آن لائن روم بنائیں',
+          joinRoom: 'شامل ہوں',
+          modeBots: 'بوٹس کے ساتھ کھیلیں (4 کھلاڑی - آف لائن)',
+          playLudo: 'تمام گیمز (All Games)',
+          waTip: 'دوستوں کو WhatsApp پر لنک یا 4 حروف کا کوڈ بھیجیں۔ لنک کھولتے ہی کوڈ خود لگ جائے گا!',
+          roomCodeLbl: 'روم کوڈ دوستوں کو بھیجیں:',
+          connOk: 'آن لائن جڑ گیا',
+          connWait: 'دوبارہ جوڑ رہا ہے...',
+          copy: 'کاپی',
+          copied: 'روم کوڈ کاپی ہو گیا!',
+          shareWa: 'WhatsApp پر لنک اور کوڈ شیئر کریں',
+          lobbyPlayers: 'کھلاڑی (زیادہ سے زیادہ 4)',
+          waitingSlot: 'کھلاڑی کا انتظار...',
+          hostBadge: 'ایڈمن',
+          readyBadge: 'تیار',
+          alpha: 'حروف کی زبان (صرف ایڈمن)',
+          rounds: 'راؤنڈز کی تعداد',
+          startOnline: 'گیم شروع کریں',
+          guestWait: 'ایڈمن کے گیم شروع کرنے کا انتظار...',
+          leaveLobby: 'روم چھوڑیں',
+          roundOf: function (c, t) { return 'راؤنڈ ' + c + ' / ' + t; },
+          raceNote: 'پہلے 4 جوابات لکھ کر "ہو گیا" دبائیں — سب کے لیے وقت رک جائے گا!',
+          targetLetter: 'اس راؤنڈ کا حرف',
+          targetHint: 'تمام 4 نام اسی حرف سے لکھیں',
+          location: 'انسان کا نام',
+          thing: 'چیز کا نام',
+          animal: 'جانور کا نام',
+          place: 'جگہ کا نام',
+          doneBtn: 'ہو گیا! سب کو روکیں!',
+          adminForceStop: 'ایڈمن: راؤنڈ روکیں / نتائج دکھائیں',
+          spinChoosing: 'حرف منتخب ہو رہا ہے...',
+          spinReady: 'تیار ہو جائیں!',
+          stopTitle: 'راؤنڈ رک گیا!',
+          stopByPlayer: function (n, sec) {
+            return n + ' نے تمام 4 جوابات مکمل کر لیے' + (sec ? ' (' + sec + 's)' : '') + '! وقت سب کے لیے رک گیا، اب آپ نہیں لکھ سکتے!';
+          },
+          revLetter: 'حرف:',
+          scoreboard: 'مجموعی اسکور بورڈ',
+          nextRound: 'اگلا راؤنڈ شروع کریں',
+          finalResults: 'حتمی نتائج دیکھیں',
+          waitAdmin: 'ایڈمن کے اگلا راؤنڈ شروع کرنے کا انتظار...',
+          podTitle: 'مبارکباد!',
+          podSub: 'اصل دماغ والی لڑکی / دماغ کا بادشاہ!',
+          shareWinImg: 'جیت کا کارڈ شیئر کریں',
+          downloadWinImg: 'اسکرین شاٹ ڈاؤن لوڈ کریں (PNG)',
+          shareWinWa: 'نتیجہ WhatsApp پر بھیجیں',
+          savedImg: 'جیت کا اسکرین شاٹ ڈاؤن لوڈ ہو گیا!',
+          playAgain: 'دوبارہ کھیلیں',
+          podHome: 'ہوم اسکرین',
+          pts10: '+10 منفرد',
+          pts5: '+5 مشترکہ',
+          ptsEmpty: '0 خالی',
+          ptsWrong: '0 غلط حرف',
+          ptsInvalid: '0 غلط لفظ',
+          ptsRejected: '0 مسترد',
+          chatTitle: '💬 گیم چیٹ',
+          chatSub: 'صرف اس گیم تک — گیم ختم ہونے پر حذف',
+          chatPh: 'پیغام لکھیں...',
+          chatEmpty: 'ابھی کوئی پیغام نہیں۔ گفتگو شروع کریں یا وائس بھیجیں!',
+          challengeBtn: '🚩',
+          challengedBy: function (list) { return 'چیلنج از: ' + list; },
+          challengedChat: function (who, target, word) { return '🚩 ' + who + ' نے ' + target + ' کے جواب "' + word + '" کو چیلنج کیا!'; },
+          micErr: 'مائیک کی اجازت نہیں ملی یا براؤزر سپورٹ نہیں کرتا۔',
+          micRecording: 'ریکارڈنگ... روکنے کے لیے دوبارہ دبائیں (زیادہ سے زیادہ 8s)',
+          errName: 'براہِ کرم اپنا نام لکھیں!',
+          errCode: '4 حروف کا روم کوڈ لکھیں!',
+          exitConfirm: 'کیا آپ واقعی گیم چھوڑ کر ہوم اسکرین پر جانا چاہتے ہیں؟',
+          errMinPlayers: 'آن لائن گیم کے لیے کم از کم 2 کھلاڑی ضروری ہیں!',
+          ptsWord: 'پوائنٹس',
+          waInvite: function (code, url) {
+            return 'آؤ "دماغ والی لڑکی" (Dimag Wali Larki) آن لائن کھیلیں! 👑\nروم کوڈ: ' + code + '\nلنک: ' + url;
+          },
+          waWin: function (winner, score, url) {
+            return '👑 "دماغ والی لڑکی" میں ' + winner + ' جیت گئے (' + score + ' پوائنٹس)! 🎉\nآپ بھی کھیلیں: ' + url;
+          }
+        },
+        en: {
+          title: 'Dimag Wali Larki',
+          sub: 'Person, Thing, Animal, Place - Play Live with Friends!',
+          name: 'Your Name',
+          namePh: 'Enter your name...',
+          avatar: 'Choose Your Avatar',
+          onlineSec: '🌐 Online Multiplayer (2-4 Players)',
+          createRoom: 'Create Online Room',
+          joinRoom: 'Join',
+          modeBots: 'Play vs Bots (4 Players - Offline)',
+          playLudo: 'All Games',
+          waTip: 'Share the room link or 4-character code on WhatsApp. Opening the link fills the code automatically.',
+          roomCodeLbl: 'Share Room Code with friends:',
+          connOk: 'Connected',
+          connWait: 'Reconnecting...',
+          copy: 'Copy',
+          copied: 'Room code copied!',
+          shareWa: 'Share Link & Code on WhatsApp',
+          lobbyPlayers: 'Players (Max 4)',
+          waitingSlot: 'Waiting for player...',
+          hostBadge: 'Admin',
+          readyBadge: 'Ready',
+          alpha: 'Game Alphabet (Admin Only)',
+          rounds: 'Number of Rounds',
+          startOnline: 'Start Game',
+          guestWait: 'Waiting for Admin to start the game...',
+          leaveLobby: 'Leave Room',
+          roundOf: function (c, t) { return 'Round ' + c + ' / ' + t; },
+          raceNote: 'First person to finish all 4 answers stops the timer for everyone!',
+          targetLetter: 'Round Letter',
+          targetHint: 'All 4 answers must start with this letter',
+          location: 'Person Name',
+          thing: 'Thing Name',
+          animal: 'Animal Name',
+          place: 'Place Name',
+          doneBtn: 'DONE! STOP ALL!',
+          adminForceStop: 'Admin: Stop Round / Show Results',
+          spinChoosing: 'Picking a letter...',
+          spinReady: 'Get Ready!',
+          stopTitle: 'Round Stopped!',
+          stopByPlayer: function (n, sec) {
+            return n + ' completed all 4 answers' + (sec ? ' (' + sec + 's)' : '') + '! Timer stopped for everyone, you cannot type anymore!';
+          },
+          revLetter: 'Letter:',
+          scoreboard: 'Total Scoreboard',
+          nextRound: 'Start Next Round',
+          finalResults: 'See Final Results',
+          waitAdmin: 'Waiting for Admin to start next round...',
+          podTitle: 'Congratulations!',
+          podSub: 'The True Dimag Wali Larki / Brain Champion!',
+          shareWinImg: 'Share Winning Card',
+          downloadWinImg: 'Download Screenshot (PNG)',
+          shareWinWa: 'Send Result on WhatsApp',
+          savedImg: 'Winning screenshot downloaded!',
+          playAgain: 'Play Again',
+          podHome: 'Home Screen',
+          pts10: '+10 Unique',
+          pts5: '+5 Duplicate',
+          ptsEmpty: '0 Empty',
+          ptsWrong: '0 Wrong Letter',
+          ptsInvalid: '0 Invalid',
+          ptsRejected: '0 Rejected',
+          chatTitle: '💬 Game Chat',
+          chatSub: 'Game-only history - deleted after game',
+          chatPh: 'Type a message...',
+          chatEmpty: 'No messages yet. Say hi or send a voice note!',
+          challengeBtn: '🚩',
+          challengedBy: function (list) { return 'Challenged by: ' + list; },
+          challengedChat: function (who, target, word) { return '🚩 ' + who + ' challenged ' + target + "'s answer \"" + word + '"!'; },
+          micErr: 'Microphone access denied or not supported in this browser.',
+          micRecording: 'Recording... tap again to send (max 8s)',
+          errName: 'Please enter your name first!',
+          errCode: 'Please enter a 4-character room code!',
+          exitConfirm: 'Are you sure you want to exit to the Home screen?',
+          errMinPlayers: 'At least 2 players are needed to start online!',
+          ptsWord: 'pts',
+          waInvite: function (code, url) {
+            return 'Join me in "Dimag Wali Larki" Online! 👑\nRoom Code: ' + code + '\nLink: ' + url;
+          },
+          waWin: function (winner, score, url) {
+            return '👑 ' + winner + ' won "Dimag Wali Larki" with ' + score + ' pts! 🎉\nPlay here: ' + url;
+          }
+        }
+      };
+
+      var URDU_LETTERS = ['ا','ب','پ','ت','ج','چ','د','ر','س','ش','ک','گ','ل','م','ن','ہ'];
+      var EN_LETTERS = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','R','S','T','U','V','W','Y'];
+      var AVATARS = ['👑', '🧕', '🦁', '🌟', '🧠', '🦅'];
+      var CATS = ['location', 'thing', 'animal', 'place'];
+
+      var BOTS = {
+        ur: [
+          { id: 'b1', name: 'عائشہ', avatar: '🧕' },
+          { id: 'b2', name: 'بلال', avatar: '🦁' },
+          { id: 'b3', name: 'زارا', avatar: '🌟' }
+        ],
+        en: [
+          { id: 'b1', name: 'Ayesha', avatar: '🧕' },
+          { id: 'b2', name: 'Bilal', avatar: '🦁' },
+          { id: 'b3', name: 'Zara', avatar: '🌟' }
+        ]
+      };
+
+      var DICT = {
+        ur: {
+          'ا': { location: ['اسلام آباد','ایبٹ آباد','اوکاڑہ','اٹک'], thing: ['اخبار','الماری','استری','انگوٹھی'], animal: ['اونٹ','الو','اژدہا'], place: ['اسکول','اسپتال','ائیرپورٹ','انارکلی'] },
+          'ب': { location: ['بہاولپور','بنوں','بھکر','بہاولنگر'], thing: ['بوتل','بالٹی','بستر','بیگ'], animal: ['بلی','بکری','بندر','بھالو'], place: ['بازار','باغ','بادشاہی مسجد','بینک'] },
+          'پ': { location: ['پشاور','پاکپتن','پنجگور','پیرس'], thing: ['پنکھا','پنسل','پلیٹ','پیالہ'], animal: ['پانڈا','پتنگا','پینگوئن'], place: ['پارک','پوسٹ آفس','پہاڑ','پل'] },
+          'ت': { location: ['تخت بھائی','تربت','تہران'], thing: ['تکیہ','تالا','تلوار','تولیہ'], animal: ['تیتر','تتلی','تیندوا'], place: ['تاج محل','تھانہ','تالاب'] },
+          'ج': { location: ['جہلم','جھنگ','جیکب آباد','جدہ'], thing: ['جوتا','جھاڑو','جگ','جیکٹ'], animal: ['جراف','جگنو'], place: ['جنگل','جیل','جزیرہ','جھیل'] },
+          'چ': { location: ['چترال','چنیوٹ','چکوال','چمن'], thing: ['چمچ','چابی','چادر','چراغ'], animal: ['چڑیا','چیتا','چوہا','چمگادڑ'], place: ['چوک','چڑیا گھر','چوٹی'] },
+          'د': { location: ['دیر','دادو','دبئی','دہلی'], thing: ['دوات','دروازہ','دوائی','دھاگہ'], animal: ['دنبہ','دیمک'], place: ['دکان','دفتر','دریا','دربار'] },
+          'ر': { location: ['راولپنڈی','رحیم یار خان','راجن پور','روم'], thing: ['رسی','رومال','ریڈیو','رجسٹر'], animal: ['ریچھ'], place: ['ریلوے اسٹیشن','ریستوران','ریگستان'] },
+          'س': { location: ['سیالکوٹ','سکھر','سوات','سکردو','سرگودھا'], thing: ['سائیکل','سوئی','سیڑھی'], animal: ['سانپ','سارس'], place: ['سمندر','سڑک','سنیما'] },
+          'ش': { location: ['شیخوپورہ','شکارپور','شکرگڑھ'], thing: ['شیشہ','شمع','شلوار','شہد'], animal: ['شیر','شترمرغ','شاہین'], place: ['شاہی قلعہ','شاپنگ مال'] },
+          'ک': { location: ['کراچی','کوئٹہ','کوہاٹ','کاغان'], thing: ['کتاب','کرسی','کپ','کنگھی','کمپیوٹر'], animal: ['کتا','کبوتر','کچھوا','کوا'], place: ['کالج','کمرہ','کچن','کلب'] },
+          'گ': { location: ['گوجرانوالہ','گجرات','گلگت','گوادر'], thing: ['گلاس','گھڑی','گیند','گلدستہ'], animal: ['گھوڑا','گائے','گدھا','گلہری'], place: ['گاؤں','گھر','گلی','گراؤنڈ'] },
+          'ل': { location: ['لاہور','لاڑکانہ','لیہ','لندن'], thing: ['لکڑی','لالٹین','لیپ ٹاپ','لحاف'], animal: ['لومڑی','لنگور'], place: ['لائبریری','لیبارٹری','لبرٹی چوک'] },
+          'م': { location: ['ملتان','مری','مردان','میانوالی'], thing: ['میز','موبائل','موم بتی','مٹکا'], animal: ['مور','مچھلی','مرغی','مگرمجھ'], place: ['مسجد','مینار پاکستان','مدرسہ','میدان'] },
+          'ن': { location: ['ناران','نوابشاہ','نارووال'], thing: ['نلکا','نیل کٹر','نوٹ بک'], animal: ['نیولا','نیل گائے'], place: ['نہر','ندی','نرسری'] },
+          'ہ': { location: ['ہنزہ','ہری پور','ہنگو'], thing: ['ہتھوڑا','ہار','ہیٹر'], animal: ['ہاتھی','ہرن','ہنس'], place: ['ہسپتال','ہوٹل','ہوائی اڈہ'] }
+        },
+        en: {
+          'A': { location: ['Abbottabad','Attock','Amsterdam'], thing: ['Apple','Alarm','Axe'], animal: ['Ant','Alligator','Ape'], place: ['Airport','Anarkali','Aquarium'] },
+          'B': { location: ['Bahawalpur','Bannu','Berlin'], thing: ['Bag','Bottle','Book','Bed'], animal: ['Bear','Buffalo','Bird','Bat'], place: ['Badshahi Mosque','Bazaar','Bank','Beach'] },
+          'C': { location: ['Chitral','Chakwal','Cairo'], thing: ['Chair','Cup','Clock','Comb'], animal: ['Cat','Camel','Cow','Crow'], place: ['College','Cinema','Clinic','Castle'] },
+          'D': { location: ['Dadu','Dubai','Delhi'], thing: ['Desk','Door','Drum'], animal: ['Dog','Deer','Duck','Dolphin'], place: ['Desert','Dam','Dargah'] },
+          'E': { location: ['Edinburgh','El Paso'], thing: ['Eraser','Envelope','Engine'], animal: ['Elephant','Eagle','Eel'], place: ['Embassy','Expo Center'] },
+          'F': { location: ['Faisalabad','Florence'], thing: ['Fan','Fork','Fridge'], animal: ['Fox','Frog','Fish','Falcon'], place: ['Faisal Mosque','Factory','Fort'] },
+          'G': { location: ['Gujranwala','Gilgit','Gwadar','Gujrat'], thing: ['Glass','Guitar','Gloves'], animal: ['Goat','Giraffe','Goose'], place: ['Garden','Gym','Gallery'] },
+          'H': { location: ['Hyderabad','Hunza','Haripur'], thing: ['Hammer','Hat','Heater'], animal: ['Horse','Hen','Hyena'], place: ['Hospital','Hotel','Hill'] },
+          'I': { location: ['Islamabad','Istanbul'], thing: ['Iron','Ink','Ice'], animal: ['Iguana','Impala'], place: ['Island','Institute'] },
+          'J': { location: ['Jhelum','Jhang','Jeddah'], thing: ['Jug','Jacket','Jar'], animal: ['Jaguar','Jackal','Jellyfish'], place: ['Jungle','Jail','Jetty'] },
+          'K': { location: ['Karachi','Kohat','Kaghan','Kasur'], thing: ['Key','Knife','Kite','Kettle'], animal: ['Kangaroo','Koala','Kitten'], place: ['Kitchen','Khyber Pass','Kiosk'] },
+          'L': { location: ['Lahore','Larkana','London'], thing: ['Lamp','Laptop','Lock'], animal: ['Lion','Leopard','Lizard'], place: ['Library','Lake','Liberty Market'] },
+          'M': { location: ['Multan','Murree','Mardan','Muzaffarabad'], thing: ['Mobile','Mirror','Mat','Mug'], animal: ['Monkey','Mouse','Markhor'], place: ['Mosque','Minar-e-Pakistan','Mall','Museum'] },
+          'N': { location: ['Naran','Nawabshah','Narowal'], thing: ['Needle','Notebook','Net'], animal: ['Nightingale','Newt'], place: ['Nursery','National Park'] },
+          'O': { location: ['Okara','Oslo'], thing: ['Oven','Oil'], animal: ['Owl','Octopus','Ostrich'], place: ['Office','Ocean','Orchard'] },
+          'P': { location: ['Peshawar','Pakpattan','Paris'], thing: ['Pen','Plate','Pillow','Phone'], animal: ['Parrot','Panda','Peacock','Pigeon'], place: ['Park','Palace','Post Office'] },
+          'R': { location: ['Rawalpindi','Rahim Yar Khan','Rome'], thing: ['Ring','Rope','Radio'], animal: ['Rabbit','Rat','Rhino'], place: ['Restaurant','Railway Station','River'] },
+          'S': { location: ['Sialkot','Swat','Skardu','Sukkur','Sargodha'], thing: ['Spoon','Soap','Sofa','Shoe'], animal: ['Snake','Sheep','Shark','Sparrow'], place: ['School','Stadium','Sea','Shop'] },
+          'T': { location: ['Taxila','Turbat','Tokyo'], thing: ['Table','Towel','Torch'], animal: ['Tiger','Turtle','Turkey'], place: ['Temple','Tower','Theater'] },
+          'U': { location: ['Umerkot','Utrecht'], thing: ['Umbrella','Urn'], animal: ['Urchin','Unicorn'], place: ['University','Underpass'] },
+          'V': { location: ['Vehari','Venice'], thing: ['Vase','Violin','Van'], animal: ['Vulture','Viper'], place: ['Valley','Village'] },
+          'W': { location: ['Wah Cantt','Wazirabad','Warsaw'], thing: ['Watch','Wallet','Wheel'], animal: ['Wolf','Whale','Wasp'], place: ['Workshop','Waterfall'] },
+          'Y': { location: ['Yazman','York'], thing: ['Yarn','Yoyo'], animal: ['Yak'], place: ['Yard','Yacht Club'] }
+        }
+      };
+
+      var URDU_TO_EN_START = {
+        'ا': ['a','e','i','o','u'],
+        'ب': ['b'], 'پ': ['p'], 'ت': ['t'], 'ٹ': ['t'], 'ث': ['s'],
+        'ج': ['j'], 'چ': ['c'], 'ح': ['h'], 'خ': ['k'],
+        'د': ['d'], 'ڈ': ['d'], 'ذ': ['z'], 'ر': ['r'], 'ڑ': ['r'],
+        'ز': ['z'], 'ژ': ['z'], 'س': ['s'], 'ش': ['s'],
+        'ص': ['s'], 'ض': ['z'], 'ط': ['t'], 'ظ': ['z'],
+        'ع': ['a','e','i','o','u'], 'غ': ['g'], 'ف': ['f'],
+        'ق': ['q','k'], 'ک': ['k','c','q'], 'گ': ['g'],
+        'ل': ['l'], 'م': ['m'], 'ن': ['n'], 'و': ['w','v','o','u'],
+        'ہ': ['h'], 'ھ': ['h'], 'ی': ['y','i','e']
+      };
+
+      var EN_TO_URDU_START = {
+        'a': ['ا','ع'], 'b': ['ب'], 'c': ['ک','چ','س'], 'd': ['د','ڈ'],
+        'e': ['ا','ع','ی'], 'f': ['ف'], 'g': ['گ','غ'], 'h': ['ہ','ح','ھ'],
+        'i': ['ا','ع','ی'], 'j': ['ج'], 'k': ['ک','ق','خ'], 'l': ['ل'],
+        'm': ['م'], 'n': ['ن'], 'o': ['ا','ع','و'], 'p': ['پ'],
+        'q': ['ق','ک'], 'r': ['ر','ڑ'], 's': ['س','ش','ص','ث'],
+        't': ['ت','ٹ','ط'], 'u': ['ا','ع','و'], 'v': ['و'],
+        'w': ['و'], 'x': ['ز'], 'y': ['ی'], 'z': ['ز','ذ','ض','ظ']
+      };
+
+      function normalizeWord(word, lang) {
+        if (!word) return '';
+        var s = word.trim();
+        var hasUrdu = /[\u0600-\u06FF]/.test(s);
+        if (!hasUrdu) {
+          return s.toLowerCase().replace(/[^a-z\s]/g, '').replace(/\s+/g, ' ').trim();
+        }
+        return s
+          .replace(/[\u064B-\u065F\u0670]/g, '')
+          .replace(/[آأإٱ]/g, 'ا')
+          .replace(/[يےئ]/g, 'ی')
+          .replace(/ك/g, 'ک')
+          .replace(/[ھۃة]/g, 'ہ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function validateAnswer(raw, letter, lang) {
+        var norm = normalizeWord(raw, lang);
+        if (!norm) return { valid: false, reason: 'empty', norm: '' };
+        if (norm.length < 2) return { valid: false, reason: 'invalid', norm: norm };
+        if (/^(.)\1+$/.test(norm.replace(/\s/g, ''))) return { valid: false, reason: 'invalid', norm: norm };
+
+        var first = norm.charAt(0);
+        var normL = normalizeWord(letter, lang).charAt(0);
+        var letterIsUrdu = /[\u0600-\u06FF]/.test(normL);
+        var wordIsUrdu = /[\u0600-\u06FF]/.test(norm);
+
+        var matches = false;
+        if (wordIsUrdu === letterIsUrdu) {
+          matches = (first === normL);
+        } else if (letterIsUrdu && !wordIsUrdu) {
+          // Urdu round letter (e.g. ل) + English/Roman Urdu answer (e.g. London / Lahore)
+          var allowedEn = URDU_TO_EN_START[normL] || [];
+          matches = allowedEn.indexOf(first) !== -1;
+        } else {
+          // English round letter (e.g. L) + Urdu answer (e.g. لندن / لاہور)
+          var allowedUr = EN_TO_URDU_START[normL] || [];
+          matches = allowedUr.indexOf(first) !== -1;
+        }
+
+        if (!matches) return { valid: false, reason: 'wrong', norm: norm };
+        return { valid: true, reason: 'ok', norm: norm };
+      }
+
+      function scoreRound(players, letter, lang) {
+        var res = {};
+        var totals = {};
+        for (var p = 0; p < players.length; p++) totals[players[p].id] = 0;
+
+        for (var c = 0; c < CATS.length; c++) {
+          var cat = CATS[c];
+          res[cat] = {};
+          var counts = {};
+          for (var i = 0; i < players.length; i++) {
+            var pl = players[i];
+            var raw = (pl.answers && pl.answers[cat]) ? pl.answers[cat].trim() : '';
+            var chk = validateAnswer(raw, letter, lang);
+            res[cat][pl.id] = { raw: raw, norm: chk.norm, valid: chk.valid, reason: chk.reason, pts: 0, badge: chk.reason };
+            if (chk.valid) counts[chk.norm] = (counts[chk.norm] || 0) + 1;
+          }
+          for (var j = 0; j < players.length; j++) {
+            var entry = res[cat][players[j].id];
+            if (entry.valid) {
+              if (counts[entry.norm] > 1) {
+                entry.pts = 5;
+                entry.badge = 'dup';
+              } else {
+                entry.pts = 10;
+                entry.badge = 'unique';
+              }
+              totals[players[j].id] += entry.pts;
+            }
+          }
+        }
+        return { res: res, totals: totals };
+      }
+
+      var myId = 'p_' + Math.random().toString(36).substring(2, 9);
+
+      var state = {
+        uiLang: safeLoad('dwl_lang', 'ur'),
+        gameLang: 'ur',
+        totalRounds: 5,
+        avatar: AVATARS[0],
+        mode: 'bots',
+        isHost: false,
+        roomCode: '',
+        players: [],
+        currentRound: 0,
+        usedLetters: [],
+        currentLetter: '',
+        roundActive: false,
+        elapsedSec: 0,
+        timerId: null,
+        botTimers: [],
+        sse: null,
+        pollId: null,
+        peer: null,
+        hostConns: {},
+        guestConn: null,
+        joinRetryId: null,
+        lobbySyncId: null,
+        seenMsgs: {},
+        connected: false,
+        joinedAck: false,
+        roundSubmissions: {},
+        revealPendingTimer: null,
+        lastScoredRes: null,
+        lastReasonMsg: '',
+        preRoundScores: {},
+        chatMessages: [],
+        chatUnread: 0,
+        chatOpen: false,
+        mediaRecorder: null,
+        recTimeout: null
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function t(key, a, b, c) {
+        var val = TEXT[state.uiLang][key];
+        return typeof val === 'function' ? val(a, b, c) : val;
+      }
+
+      function getShareUrl() {
+        try {
+          var base = window.location.origin + window.location.pathname;
+          if (!state.roomCode) return base;
+          return base + '?room=' + encodeURIComponent(state.roomCode);
+        } catch (e) {
+          return window.location.href;
+        }
+      }
+
+      function showToast(msg, isErr) {
+        var wrap = $('toast-wrap');
+        var el = document.createElement('div');
+        el.className = 'toast ' + (isErr ? 'toast-err' : 'toast-info');
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3000);
+      }
+
+      function showScreen(id) {
+        var ids = ['screen-home', 'screen-lobby', 'screen-game', 'screen-reveal', 'screen-podium'];
+        for (var i = 0; i < ids.length; i++) {
+          $(ids[i]).classList.toggle('hidden', ids[i] !== id);
+        }
+        var exitBtn = $('btn-header-exit');
+        if (exitBtn) exitBtn.classList.toggle('hidden', id === 'screen-home');
+        window.scrollTo(0, 0);
+      }
+
+      function clearTimers() {
+        if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+        if (state.revealPendingTimer) { clearTimeout(state.revealPendingTimer); state.revealPendingTimer = null; }
+        for (var i = 0; i < state.botTimers.length; i++) clearTimeout(state.botTimers[i]);
+        state.botTimers = [];
+      }
+
+      function clearOnlineLoops() {
+        if (state.joinRetryId) { clearInterval(state.joinRetryId); state.joinRetryId = null; }
+        if (state.lobbySyncId) { clearInterval(state.lobbySyncId); state.lobbySyncId = null; }
+      }
+
+      /* ============================================================
+         ONLINE RELAY (Firebase Realtime Database - game-apni)
+      ============================================================ */
+      var FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyDsU7f0Afu1GpWXZVIG_sZGdZmYA-BRYxE',
+        authDomain: 'game-apni.firebaseapp.com',
+        databaseURL: 'https://game-apni-default-rtdb.firebaseio.com',
+        projectId: 'game-apni',
+        storageBucket: 'game-apni.firebasestorage.app',
+        messagingSenderId: '644237134932',
+        appId: '1:644237134932:web:02793b5f18d002c80ef1c1',
+        measurementId: 'G-FMVMSX1X97'
+      };
+
+      var fbDb = null;
+      var fbRoomRef = null;
+      var fbConnRef = null;
+
+      function ensureFirebase() {
+        if (fbDb) return fbDb;
+        try {
+          if (typeof firebase === 'undefined') return null;
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+          fbDb = firebase.database();
+          return fbDb;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function setConnStatus(ok) {
+        state.connected = ok;
+        var pill = $('conn-pill');
+        var txt = $('conn-text');
+        var mini = $('game-conn-mini');
+        if (ok) {
+          pill.className = 'conn-pill conn-ok';
+          txt.textContent = t('connOk');
+          mini.className = 'conn-pill conn-ok';
+          mini.textContent = '● LIVE';
+        } else {
+          pill.className = 'conn-pill conn-wait';
+          txt.textContent = t('connWait');
+          mini.className = 'conn-pill conn-wait';
+          mini.textContent = '● ...';
+        }
+      }
+
+      function sendRoomMsg(type, data) {
+        if (state.mode !== 'online' || !state.roomCode || !fbRoomRef) return;
+        var payload = {
+          msgId: myId + '_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+          senderId: myId,
+          type: type,
+          data: data || {}
+        };
+        state.seenMsgs[payload.msgId] = true;
+        try {
+          fbRoomRef.push(payload).catch(function () {});
+        } catch (e) {}
+      }
+
+      function disconnectOnline() {
+        clearOnlineLoops();
+        if (fbRoomRef) {
+          try { fbRoomRef.off(); } catch (e) {}
+          fbRoomRef = null;
+        }
+        if (fbConnRef) {
+          try { fbConnRef.off(); } catch (e) {}
+          fbConnRef = null;
+        }
+        state.connected = false;
+        state.joinedAck = false;
+      }
+
+      function connectOnline(onOpenCallback) {
+        disconnectOnline();
+        setConnStatus(false);
+
+        var db = ensureFirebase();
+        if (!db) {
+          showToast('Firebase failed to load. Check internet connection.', true);
+          return;
+        }
+
+        fbConnRef = db.ref('.info/connected');
+        fbConnRef.on('value', function (snap) {
+          setConnStatus(snap.val() === true);
+        });
+
+        fbRoomRef = db.ref('rooms/' + state.roomCode.toUpperCase() + '/events');
+        var opened = false;
+
+        function fireOpen() {
+          if (!opened) {
+            opened = true;
+            if (onOpenCallback) onOpenCallback();
+          }
+        }
+
+        if (state.isHost) {
+          fbRoomRef.remove().then(fireOpen).catch(fireOpen);
+        } else {
+          fireOpen();
+        }
+
+        fbRoomRef.on('child_added', function (snap) {
+          var msg = snap.val();
+          if (!msg || !msg.msgId || state.seenMsgs[msg.msgId]) return;
+          state.seenMsgs[msg.msgId] = true;
+          handleRoomMessage(msg);
+        });
+      }
+
+      function handleRoomMessage(msg) {
+        var type = msg.type;
+        var d = msg.data || {};
+
+        if (type === 'JOIN_REQ') {
+          if (!state.isHost) return;
+          var exists = findPlayer(d.id);
+          if (!exists && state.players.length < 4) {
+            state.players.push({
+              id: d.id,
+              name: d.name,
+              avatar: d.avatar,
+              score: 0,
+              isHost: false,
+              filled: 0,
+              answers: {}
+            });
+            SoundFX.click();
+          }
+          broadcastRoomState();
+          renderLobby();
+        }
+        else if (type === 'ROOM_STATE') {
+          if (state.isHost) return;
+          if (!d.players || !d.players.length) return;
+          state.players = d.players;
+          state.gameLang = d.gameLang || state.gameLang;
+          state.totalRounds = d.totalRounds || state.totalRounds;
+          if (findPlayer(myId)) {
+            state.joinedAck = true;
+            if (state.joinRetryId) {
+              clearInterval(state.joinRetryId);
+              state.joinRetryId = null;
+            }
+          }
+          updateLobbyPills();
+          renderLobby();
+        }
+        else if (type === 'START_ROUND') {
+          if (state.isHost) return;
+          clearOnlineLoops();
+          state.currentRound = d.round;
+          state.totalRounds = d.totalRounds;
+          state.gameLang = d.gameLang;
+          state.currentLetter = d.letter;
+          state.players = d.players;
+          startOnlineRoundLocal();
+        }
+        else if (type === 'PROGRESS') {
+          var pl = findPlayer(d.id);
+          if (pl) {
+            pl.filled = d.filled;
+            renderStrip();
+          }
+        }
+        else if (type === 'STOP_ROUND') {
+          if (!state.roundActive) return;
+          lockAndSubmitOnline(d.stopperName, d.elapsedSec);
+        }
+        else if (type === 'SUBMIT_ANSWERS') {
+          if (!state.isHost) return;
+          if (d.round !== state.currentRound) return;
+          state.roundSubmissions[d.id] = d.answers;
+          checkAllOnlineSubmitted();
+        }
+        else if (type === 'REVEAL_ROUND') {
+          if (state.isHost) return;
+          state.players = d.players;
+          state.lastScoredRes = d.scoredRes;
+          state.lastReasonMsg = d.reasonMsg;
+          $('ov-stopped').classList.add('hidden');
+          renderReveal(d.scoredRes, d.reasonMsg);
+          showScreen('screen-reveal');
+        }
+        else if (type === 'SCORE_UPDATE') {
+          if (state.isHost) return;
+          state.players = d.players;
+          state.lastScoredRes = d.scoredRes;
+          renderReveal(d.scoredRes, state.lastReasonMsg);
+        }
+        else if (type === 'CHALLENGE_ANSWER') {
+          applyChallengeLocal(d.cat, d.targetId, d.challengerName, d.word, d.targetName, false);
+        }
+        else if (type === 'CHAT_MSG') {
+          appendChatMessage(d.senderId, d.senderName, d.avatar, d.text, null, false);
+        }
+        else if (type === 'VOICE_MSG') {
+          appendChatMessage(d.senderId, d.senderName, d.avatar, '', d.audioData, false);
+        }
+        else if (type === 'SHOW_PODIUM') {
+          if (state.isHost) return;
+          state.players = d.players;
+          showPodium();
+        }
+      }
+
+      function findPlayer(id) {
+        for (var i = 0; i < state.players.length; i++) {
+          if (state.players[i].id === id) return state.players[i];
+        }
+        return null;
+      }
+
+      function broadcastRoomState() {
+        if (!state.isHost) return;
+        sendRoomMsg('ROOM_STATE', {
+          players: state.players,
+          gameLang: state.gameLang,
+          totalRounds: state.totalRounds
+        });
+      }
+
+      /* ============================================================
+         UI & LANGUAGE
+      ============================================================ */
+      function applyLang() {
+        var isUr = state.uiLang === 'ur';
+        document.documentElement.lang = state.uiLang;
+        document.documentElement.dir = isUr ? 'rtl' : 'ltr';
+
+        $('btn-lang').textContent = isUr ? 'EN' : 'اردو';
+        $('hdr-title').textContent = t('title');
+        $('home-title').textContent = t('title');
+        $('home-title').className = isUr ? 'hero-title font-title-ur' : 'hero-title font-en';
+        $('home-sub').textContent = t('sub');
+        $('lbl-name').textContent = t('name');
+        $('inp-name').placeholder = t('namePh');
+        $('lbl-avatar').textContent = t('avatar');
+        $('lbl-online-sec').textContent = t('onlineSec');
+        $('txt-create-room').textContent = t('createRoom');
+        $('txt-join-room').textContent = t('joinRoom');
+        $('txt-mode-bots').textContent = t('modeBots');
+        if ($('txt-play-ludo')) $('txt-play-ludo').textContent = t('playLudo');
+        $('txt-wa-tip').textContent = t('waTip');
+
+        $('lbl-room-code').textContent = t('roomCodeLbl');
+        $('txt-copy-code').textContent = t('copy');
+        $('txt-share-wa').textContent = t('shareWa');
+        $('lbl-lobby-players').textContent = t('lobbyPlayers');
+        $('lbl-alpha').textContent = t('alpha');
+        $('lbl-rounds').textContent = t('rounds');
+        $('txt-start-online').textContent = t('startOnline');
+        $('txt-guest-wait').textContent = t('guestWait');
+        $('txt-leave-lobby').textContent = t('leaveLobby');
+        setConnStatus(state.connected);
+
+        $('game-race-note').textContent = t('raceNote');
+        $('lbl-target-letter').textContent = t('targetLetter');
+        $('lbl-target-hint').textContent = t('targetHint');
+        $('lbl-cat-location').textContent = t('location');
+        $('lbl-cat-thing').textContent = t('thing');
+        $('lbl-cat-animal').textContent = t('animal');
+        $('lbl-cat-place').textContent = t('place');
+        $('txt-done-btn').textContent = t('doneBtn');
+        $('txt-admin-force-stop').textContent = t('adminForceStop');
+
+        $('lbl-rev-letter').textContent = t('revLetter');
+        $('lbl-scoreboard').textContent = t('scoreboard');
+        $('txt-wait-admin').textContent = t('waitAdmin');
+        $('pod-title').textContent = t('podTitle');
+        $('pod-title').className = isUr ? 'hero-title font-title-ur' : 'hero-title font-en';
+        $('pod-sub').textContent = t('podSub');
+        $('txt-share-win-img').textContent = t('shareWinImg');
+        $('txt-download-win-img').textContent = t('downloadWinImg');
+        $('txt-share-win-wa').textContent = t('shareWinWa');
+        $('txt-play-again').textContent = t('playAgain');
+        $('txt-pod-home').textContent = t('podHome');
+        $('chat-title').textContent = t('chatTitle');
+        $('chat-sub').textContent = t('chatSub');
+        $('inp-chat-msg').placeholder = t('chatPh');
+
+        if (!$('screen-lobby').classList.contains('hidden')) renderLobby();
+        if (!$('screen-podium').classList.contains('hidden')) drawWinCard();
+        if (state.chatOpen) renderChatMessages();
+      }
+
+      function renderAvatars() {
+        var grid = $('avatar-grid');
+        grid.innerHTML = '';
+        for (var i = 0; i < AVATARS.length; i++) {
+          (function (av) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'avatar-btn' + (av === state.avatar ? ' active' : '');
+            b.textContent = av;
+            b.onclick = function () {
+              SoundFX.click();
+              state.avatar = av;
+              renderAvatars();
+            };
+            grid.appendChild(b);
+          })(AVATARS[i]);
+        }
+      }
+
+      function updateLobbyPills() {
+        var aBtns = document.querySelectorAll('[data-alpha]');
+        for (var i = 0; i < aBtns.length; i++) {
+          aBtns[i].classList.toggle('active', aBtns[i].getAttribute('data-alpha') === state.gameLang);
+          aBtns[i].disabled = !state.isHost;
+        }
+        var rBtns = document.querySelectorAll('[data-rounds]');
+        for (var j = 0; j < rBtns.length; j++) {
+          rBtns[j].classList.toggle('active', parseInt(rBtns[j].getAttribute('data-rounds'), 10) === state.totalRounds);
+          rBtns[j].disabled = !state.isHost;
+        }
+      }
+
+      function renderLobby() {
+        $('lobby-code-val').textContent = state.roomCode;
+        $('lobby-count').textContent = state.players.length + ' / 4';
+
+        var wrap = $('lobby-slots');
+        wrap.innerHTML = '';
+        for (var i = 0; i < 4; i++) {
+          var row = document.createElement('div');
+          if (state.players[i]) {
+            var p = state.players[i];
+            row.className = 'slot-row';
+            row.innerHTML =
+              '<div style="display:flex; align-items:center; gap:8px;">' +
+                '<span style="font-size:20px;">' + p.avatar + '</span>' +
+                '<span>' + p.name + '</span>' +
+              '</div>' +
+              '<span class="' + (p.isHost ? 'badge-host' : 'badge-ready') + '">' +
+                (p.isHost ? t('hostBadge') : t('readyBadge')) +
+              '</span>';
+          } else {
+            row.className = 'slot-row empty';
+            row.textContent = '⏳ ' + t('waitingSlot');
+          }
+          wrap.appendChild(row);
+        }
+
+        $('btn-start-online').classList.toggle('hidden', !state.isHost);
+        $('guest-wait-box').classList.toggle('hidden', state.isHost);
+        updateLobbyPills();
+      }
+
+      /* ============================================================
+         ROOM CREATION & JOINING
+      ============================================================ */
+      function generateRoomCode() {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var code = '';
+        for (var i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+        return code;
+      }
+
+      function createOnlineRoom() {
+        var name = $('inp-name').value.trim();
+        if (!name) { showToast(t('errName'), true); $('inp-name').focus(); return; }
+        safeSave('dwl_name', name);
+
+        state.mode = 'online';
+        state.isHost = true;
+        state.roomCode = generateRoomCode();
+        state.currentRound = 0;
+        state.usedLetters = [];
+        state.seenMsgs = {};
+        state.players = [{
+          id: myId, name: name, avatar: state.avatar, score: 0, isHost: true, filled: 0, answers: {}
+        }];
+
+        showScreen('screen-lobby');
+        renderLobby();
+        connectOnline(function () {
+          broadcastRoomState();
+          // Periodically re-broadcast lobby state while waiting so late joiners see everyone
+          if (state.lobbySyncId) clearInterval(state.lobbySyncId);
+          state.lobbySyncId = setInterval(function () {
+            if (state.mode === 'online' && state.isHost && !$('screen-lobby').classList.contains('hidden')) {
+              broadcastRoomState();
+            }
+          }, 4000);
+        });
+      }
+
+      function joinOnlineRoom() {
+        var name = $('inp-name').value.trim();
+        if (!name) { showToast(t('errName'), true); $('inp-name').focus(); return; }
+        var code = $('inp-room-code').value.trim().toUpperCase();
+        if (code.length !== 4) { showToast(t('errCode'), true); $('inp-room-code').focus(); return; }
+        safeSave('dwl_name', name);
+
+        state.mode = 'online';
+        state.isHost = false;
+        state.roomCode = code;
+        state.currentRound = 0;
+        state.seenMsgs = {};
+        state.joinedAck = false;
+        state.players = [{
+          id: myId, name: name, avatar: state.avatar, score: 0, isHost: false, filled: 0, answers: {}
+        }];
+
+        showScreen('screen-lobby');
+        renderLobby();
+        connectOnline(function () {
+          function sendJoin() {
+            if (!state.joinedAck && state.mode === 'online' && !state.isHost) {
+              sendRoomMsg('JOIN_REQ', { id: myId, name: name, avatar: state.avatar });
+            }
+          }
+          sendJoin();
+          if (state.joinRetryId) clearInterval(state.joinRetryId);
+          state.joinRetryId = setInterval(sendJoin, 2500);
+        });
+      }
+
+      /* ============================================================
+         GAMEPLAY ENGINE (NO COUNTDOWN - FIRST TO 4 STOPS ALL)
+      ============================================================ */
+      function pickLetter() {
+        var pool = state.gameLang === 'ur' ? URDU_LETTERS : EN_LETTERS;
+        var avail = [];
+        for (var i = 0; i < pool.length; i++) {
+          if (state.usedLetters.indexOf(pool[i]) === -1) avail.push(pool[i]);
+        }
+        var src = avail.length > 0 ? avail : pool;
+        return src[Math.floor(Math.random() * src.length)];
+      }
+
+      function startBotsMode() {
+        var name = $('inp-name').value.trim();
+        if (!name) { showToast(t('errName'), true); $('inp-name').focus(); return; }
+        safeSave('dwl_name', name);
+        disconnectOnline();
+
+        state.mode = 'bots';
+        state.isHost = true;
+        state.currentRound = 0;
+        state.usedLetters = [];
+        state.players = [
+          { id: myId, name: name, avatar: state.avatar, score: 0, isBot: false, filled: 0, answers: {} }
+        ];
+        var bots = BOTS[state.gameLang];
+        for (var i = 0; i < bots.length; i++) {
+          state.players.push({
+            id: bots[i].id, name: bots[i].name, avatar: bots[i].avatar, score: 0, isBot: true, filled: 0, answers: {}
+          });
+        }
+        beginNextRoundHost();
+      }
+
+      function beginNextRoundHost() {
+        clearTimers();
+        clearOnlineLoops();
+        if (state.currentRound >= state.totalRounds) {
+          if (state.mode === 'online') sendRoomMsg('SHOW_PODIUM', { players: state.players });
+          showPodium();
+          return;
+        }
+        state.currentRound++;
+        state.currentLetter = pickLetter();
+        state.usedLetters.push(state.currentLetter);
+        state.roundSubmissions = {};
+
+        for (var i = 0; i < state.players.length; i++) {
+          state.players[i].filled = 0;
+          state.players[i].answers = { location: '', thing: '', animal: '', place: '' };
+        }
+
+        if (state.mode === 'online') {
+          sendRoomMsg('START_ROUND', {
+            round: state.currentRound,
+            totalRounds: state.totalRounds,
+            gameLang: state.gameLang,
+            letter: state.currentLetter,
+            players: state.players
+          });
+        }
+        startOnlineRoundLocal();
+      }
+
+      function startOnlineRoundLocal() {
+        clearTimers();
+        showScreen('screen-game');
+        $('game-round-badge').textContent = t('roundOf', state.currentRound, state.totalRounds);
+        $('target-letter-box').textContent = state.currentLetter;
+        $('game-conn-mini').classList.toggle('hidden', state.mode !== 'online');
+        $('btn-admin-force-stop').classList.toggle('hidden', !(state.mode === 'bots' || state.isHost));
+
+        runSpinner(function () {
+          resetGameInputs();
+          renderStrip();
+          state.roundActive = true;
+          startStopwatch();
+          if (state.mode === 'bots') scheduleBots();
+        });
+      }
+
+      function runSpinner(onDone) {
+        var ov = $('ov-spinner');
+        var letterEl = $('spin-letter');
+        $('spin-round').textContent = t('roundOf', state.currentRound, state.totalRounds);
+        $('spin-status').textContent = t('spinChoosing');
+        ov.classList.remove('hidden');
+
+        var pool = state.gameLang === 'ur' ? URDU_LETTERS : EN_LETTERS;
+        var ticks = 0;
+        var iv = setInterval(function () {
+          letterEl.textContent = pool[Math.floor(Math.random() * pool.length)];
+          SoundFX.tick();
+          ticks++;
+          if (ticks >= 14) {
+            clearInterval(iv);
+            letterEl.textContent = state.currentLetter;
+            $('spin-status').textContent = t('spinReady');
+            SoundFX.reveal();
+            setTimeout(function () {
+              ov.classList.add('hidden');
+              onDone();
+            }, 600);
+          }
+        }, 85);
+      }
+
+      function resetGameInputs() {
+        var inps = document.querySelectorAll('.game-inp');
+        var isUr = state.gameLang === 'ur';
+        for (var i = 0; i < inps.length; i++) {
+          inps[i].value = '';
+          inps[i].disabled = false;
+          inps[i].dir = isUr ? 'rtl' : 'ltr';
+          inps[i].placeholder = isUr
+            ? (state.currentLetter + ' سے لکھیں...')
+            : ('Starts with ' + state.currentLetter + '...');
+        }
+        var btn = $('btn-done');
+        btn.disabled = true;
+        btn.classList.remove('btn-pulse');
+      }
+
+      function renderStrip() {
+        var strip = $('players-strip');
+        strip.innerHTML = '';
+        strip.style.gridTemplateColumns = 'repeat(' + Math.max(1, state.players.length) + ', 1fr)';
+        for (var i = 0; i < state.players.length; i++) {
+          var p = state.players[i];
+          var cell = document.createElement('div');
+          cell.className = 'strip-cell';
+          var dotsHtml = '';
+          for (var d = 0; d < 4; d++) {
+            dotsHtml += '<span class="dot' + (d < (p.filled || 0) ? ' filled' : '') + '"></span>';
+          }
+          cell.innerHTML =
+            '<div class="strip-name">' + p.avatar + ' ' + p.name + '</div>' +
+            '<div class="strip-dots">' + dotsHtml + '</div>';
+          strip.appendChild(cell);
+        }
+      }
+
+      function startStopwatch() {
+        state.elapsedSec = 0;
+        var txt = $('game-timer');
+        txt.textContent = '0s';
+        state.timerId = setInterval(function () {
+          if (!state.roundActive) { clearInterval(state.timerId); return; }
+          state.elapsedSec++;
+          txt.textContent = state.elapsedSec + 's';
+        }, 1000);
+      }
+
+      function readInputs() {
+        return {
+          location: $('inp-location').value.trim(),
+          thing: $('inp-thing').value.trim(),
+          animal: $('inp-animal').value.trim(),
+          place: $('inp-place').value.trim()
+        };
+      }
+
+      function lockInputs() {
+        var inps = document.querySelectorAll('.game-inp');
+        for (var i = 0; i < inps.length; i++) inps[i].disabled = true;
+        $('btn-done').disabled = true;
+        $('btn-done').classList.remove('btn-pulse');
+      }
+
+      var lastStopReasonMsg = '';
+
+      function lockAndSubmitOnline(stopperName, elapsedSec) {
+        if (!state.roundActive) return;
+        state.roundActive = false;
+        clearTimers();
+        lockInputs();
+
+        var myAnswers = readInputs();
+        SoundFX.buzzer();
+
+        lastStopReasonMsg = t('stopByPlayer', stopperName || 'Player', elapsedSec || state.elapsedSec);
+        $('stop-title').textContent = t('stopTitle');
+        $('stop-desc').textContent = lastStopReasonMsg;
+        $('ov-stopped').classList.remove('hidden');
+
+        if (state.isHost) {
+          state.roundSubmissions[myId] = myAnswers;
+          checkAllOnlineSubmitted();
+          state.revealPendingTimer = setTimeout(function () {
+            finalizeOnlineRoundHost();
+          }, 3200);
+        } else {
+          sendRoomMsg('SUBMIT_ANSWERS', {
+            round: state.currentRound,
+            id: myId,
+            answers: myAnswers
+          });
+        }
+      }
+
+      function checkAllOnlineSubmitted() {
+        if (!state.isHost) return;
+        var count = 0;
+        for (var i = 0; i < state.players.length; i++) {
+          if (state.roundSubmissions[state.players[i].id]) count++;
+        }
+        if (count >= state.players.length) {
+          if (state.revealPendingTimer) { clearTimeout(state.revealPendingTimer); state.revealPendingTimer = null; }
+          setTimeout(finalizeOnlineRoundHost, 1200);
+        }
+      }
+
+      function finalizeOnlineRoundHost() {
+        state.preRoundScores = {};
+        for (var i = 0; i < state.players.length; i++) {
+          var p = state.players[i];
+          state.preRoundScores[p.id] = p.score;
+          p.answers = state.roundSubmissions[p.id] || { location: '', thing: '', animal: '', place: '' };
+        }
+        var scored = scoreRound(state.players, state.currentLetter, state.gameLang);
+        for (var j = 0; j < state.players.length; j++) {
+          state.players[j].score = state.preRoundScores[state.players[j].id] + scored.totals[state.players[j].id];
+        }
+        state.lastScoredRes = scored.res;
+        state.lastReasonMsg = lastStopReasonMsg;
+
+        sendRoomMsg('REVEAL_ROUND', {
+          players: state.players,
+          scoredRes: scored.res,
+          reasonMsg: lastStopReasonMsg
+        });
+
+        $('ov-stopped').classList.add('hidden');
+        renderReveal(scored.res, lastStopReasonMsg);
+        showScreen('screen-reveal');
+      }
+
+      function scheduleBots() {
+        var dict = (DICT[state.gameLang] && DICT[state.gameLang][state.currentLetter]) || null;
+
+        for (var i = 0; i < state.players.length; i++) {
+          (function (bot) {
+            if (!bot.isBot) return;
+            var elapsed = 4500 + Math.random() * 5000;
+            var order = CATS.slice().sort(function () { return Math.random() - 0.5; });
+            for (var k = 0; k < order.length; k++) {
+              (function (cat, idx, wait) {
+                var tid = setTimeout(function () {
+                  if (!state.roundActive) return;
+                  var ans = '';
+                  if (dict && dict[cat] && dict[cat].length && Math.random() < 0.92) {
+                    ans = dict[cat][Math.floor(Math.random() * dict[cat].length)];
+                  }
+                  bot.answers[cat] = ans;
+                  var f = 0;
+                  for (var c = 0; c < CATS.length; c++) {
+                    if (bot.answers[CATS[c]] && bot.answers[CATS[c]].trim()) f++;
+                  }
+                  bot.filled = f;
+                  renderStrip();
+                  if (idx === 3 && f === 4 && state.roundActive) {
+                    endBotsRound(bot.name);
+                  }
+                }, wait);
+                state.botTimers.push(tid);
+              })(order[k], k, elapsed);
+              elapsed += 4500 + Math.random() * 6500;
+            }
+          })(state.players[i]);
+        }
+      }
+
+      function endBotsRound(stopperName) {
+        if (!state.roundActive) return;
+        state.roundActive = false;
+        clearTimers();
+        lockInputs();
+        state.players[0].answers = readInputs();
+
+        state.preRoundScores = {};
+        for (var s = 0; s < state.players.length; s++) {
+          state.preRoundScores[state.players[s].id] = state.players[s].score;
+        }
+        var scored = scoreRound(state.players, state.currentLetter, state.gameLang);
+        for (var i = 0; i < state.players.length; i++) {
+          state.players[i].score = state.preRoundScores[state.players[i].id] + scored.totals[state.players[i].id];
+        }
+        state.lastScoredRes = scored.res;
+
+        SoundFX.buzzer();
+        var msg = t('stopByPlayer', stopperName, state.elapsedSec);
+        state.lastReasonMsg = msg;
+        $('stop-title').textContent = t('stopTitle');
+        $('stop-desc').textContent = msg;
+        $('ov-stopped').classList.remove('hidden');
+
+        setTimeout(function () {
+          $('ov-stopped').classList.add('hidden');
+          renderReveal(scored.res, msg);
+          showScreen('screen-reveal');
+        }, 2000);
+      }
+
+      /* ============================================================
+         ADMIN APPROVE/REJECT & CHALLENGE + RECALCULATE
+      ============================================================ */
+      function recalcFromOverrides() {
+        var res = state.lastScoredRes;
+        if (!res) return;
+        var totals = {};
+        for (var p = 0; p < state.players.length; p++) totals[state.players[p].id] = 0;
+
+        for (var c = 0; c < CATS.length; c++) {
+          var cat = CATS[c];
+          var counts = {};
+          for (var i = 0; i < state.players.length; i++) {
+            var entry = res[cat][state.players[i].id];
+            if (entry && entry.raw && entry.valid && !entry.rejected) {
+              counts[entry.norm] = (counts[entry.norm] || 0) + 1;
+            }
+          }
+          for (var j = 0; j < state.players.length; j++) {
+            var pid = state.players[j].id;
+            var e = res[cat][pid];
+            if (!e || !e.raw) { e.pts = 0; e.badge = 'empty'; continue; }
+            if (e.rejected) { e.pts = 0; e.badge = 'rejected'; continue; }
+            if (!e.valid) { e.pts = 0; e.badge = e.reason; continue; }
+            if (counts[e.norm] > 1) { e.pts = 5; e.badge = 'dup'; }
+            else { e.pts = 10; e.badge = 'unique'; }
+            totals[pid] += e.pts;
+          }
+        }
+
+        for (var k = 0; k < state.players.length; k++) {
+          var pl = state.players[k];
+          var base = state.preRoundScores[pl.id];
+          if (typeof base === 'number') pl.score = base + totals[pl.id];
+        }
+      }
+
+      function toggleApproveReject(cat, targetId, makeValid) {
+        if (!state.isHost && state.mode === 'online') return;
+        var entry = state.lastScoredRes && state.lastScoredRes[cat] && state.lastScoredRes[cat][targetId];
+        if (!entry || !entry.raw) return;
+        if (makeValid) {
+          entry.valid = true;
+          entry.rejected = false;
+        } else {
+          entry.rejected = true;
+        }
+        recalcFromOverrides();
+        if (state.mode === 'online') {
+          sendRoomMsg('SCORE_UPDATE', { players: state.players, scoredRes: state.lastScoredRes });
+        }
+        SoundFX.click();
+        renderReveal(state.lastScoredRes, state.lastReasonMsg);
+      }
+
+      function applyChallengeLocal(cat, targetId, challengerName, word, targetName, broadcast) {
+        var entry = state.lastScoredRes && state.lastScoredRes[cat] && state.lastScoredRes[cat][targetId];
+        if (entry) {
+          if (!entry.challengedBy) entry.challengedBy = [];
+          if (entry.challengedBy.indexOf(challengerName) === -1) {
+            entry.challengedBy.push(challengerName);
+          }
+        }
+        appendChatMessage('system', 'System', '🚩', t('challengedChat', challengerName, targetName, word), null, true);
+        if (broadcast && state.mode === 'online') {
+          sendRoomMsg('CHALLENGE_ANSWER', {
+            cat: cat, targetId: targetId, challengerName: challengerName, word: word, targetName: targetName
+          });
+        }
+        if (state.lastScoredRes && !$('screen-reveal').classList.contains('hidden')) {
+          renderReveal(state.lastScoredRes, state.lastReasonMsg);
+        }
+      }
+
+      /* ============================================================
+         EPHEMERAL CHAT & VOICE MESSAGE BOX (GAME-TO-GAME)
+      ============================================================ */
+      function clearChatHistory() {
+        state.chatMessages = [];
+        state.chatUnread = 0;
+        updateChatBadge();
+        renderChatMessages();
+      }
+
+      function updateChatBadge() {
+        var b = $('chat-badge');
+        if (state.chatUnread > 0 && !state.chatOpen) {
+          b.textContent = state.chatUnread > 9 ? '9+' : String(state.chatUnread);
+          b.classList.remove('hidden');
+        } else {
+          b.classList.add('hidden');
+        }
+      }
+
+      function appendChatMessage(senderId, senderName, avatar, text, audioData, isSystem) {
+        state.chatMessages.push({
+          senderId: senderId,
+          senderName: senderName,
+          avatar: avatar || '💬',
+          text: text || '',
+          audioData: audioData || null,
+          isSystem: !!isSystem
+        });
+        if (!state.chatOpen) {
+          state.chatUnread++;
+          updateChatBadge();
+        }
+        renderChatMessages();
+      }
+
+      function renderChatMessages() {
+        var box = $('chat-messages');
+        if (!box) return;
+        box.innerHTML = '';
+        if (!state.chatMessages.length) {
+          var emp = document.createElement('div');
+          emp.className = 'chat-msg system';
+          emp.textContent = t('chatEmpty');
+          box.appendChild(emp);
+          return;
+        }
+        for (var i = 0; i < state.chatMessages.length; i++) {
+          var m = state.chatMessages[i];
+          var div = document.createElement('div');
+          if (m.isSystem) {
+            div.className = 'chat-msg system';
+            div.textContent = m.text;
+          } else {
+            div.className = 'chat-msg' + (m.senderId === myId ? ' mine' : '');
+            var html = '<div class="chat-meta">' + m.avatar + ' ' + m.senderName + '</div>';
+            if (m.text) {
+              var safeText = m.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+              html += '<div>' + safeText + '</div>';
+            }
+            if (m.audioData) {
+              html += '<audio controls preload="metadata" src="' + m.audioData + '"></audio>';
+            }
+            div.innerHTML = html;
+          }
+          box.appendChild(div);
+        }
+        box.scrollTop = box.scrollHeight;
+      }
+
+      var recInterval = null;
+      var recSeconds = 0;
+
+      function updateChatActionBtn() {
+        var btn = $('btn-chat-action');
+        var bar = $('chat-rec-status');
+        if (!btn) return;
+        var isRec = state.mediaRecorder && state.mediaRecorder.state === 'recording';
+        if (isRec) {
+          btn.textContent = '■';
+          btn.classList.add('recording');
+          if (bar) bar.classList.remove('hidden');
+          return;
+        }
+        btn.classList.remove('recording');
+        if (bar) bar.classList.add('hidden');
+        btn.textContent = $('inp-chat-msg').value.trim() ? '➤' : '🎤';
+      }
+
+      function stopRecTimer() {
+        if (recInterval) { clearInterval(recInterval); recInterval = null; }
+        recSeconds = 0;
+      }
+
+      function sendChatText() {
+        var inp = $('inp-chat-msg');
+        var text = inp.value.trim();
+        if (!text) return;
+        inp.value = '';
+        updateChatActionBtn();
+        var me = findPlayer(myId);
+        var myName = (me && me.name) || $('inp-name').value.trim() || 'Player';
+        var myAv = (me && me.avatar) || state.avatar;
+        appendChatMessage(myId, myName, myAv, text, null, false);
+        if (state.mode === 'online') {
+          sendRoomMsg('CHAT_MSG', { senderId: myId, senderName: myName, avatar: myAv, text: text });
+        }
+      }
+
+      function toggleVoiceRecord() {
+        if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+          state.mediaRecorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          showToast(t('micErr'), true);
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          var chunks = [];
+          var mr = new MediaRecorder(stream);
+          state.mediaRecorder = mr;
+          updateChatActionBtn();
+          showToast(t('micRecording'));
+
+          mr.ondataavailable = function (ev) {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          mr.onstop = function () {
+            state.mediaRecorder = null;
+            stopRecTimer();
+            updateChatActionBtn();
+            if (state.recTimeout) { clearTimeout(state.recTimeout); state.recTimeout = null; }
+            stream.getTracks().forEach(function (tr) { tr.stop(); });
+            var blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+            var reader = new FileReader();
+            reader.onloadend = function () {
+              var dataUrl = reader.result;
+              var me = findPlayer(myId);
+              var myName = (me && me.name) || $('inp-name').value.trim() || 'Player';
+              var myAv = (me && me.avatar) || state.avatar;
+              appendChatMessage(myId, myName, myAv, '', dataUrl, false);
+              if (state.mode === 'online') {
+                sendRoomMsg('VOICE_MSG', { senderId: myId, senderName: myName, avatar: myAv, audioData: dataUrl });
+              }
+            };
+            reader.readAsDataURL(blob);
+          };
+          mr.start();
+          recSeconds = 0;
+          if ($('chat-rec-text')) $('chat-rec-text').textContent = (state.uiLang === 'ur' ? 'ریکارڈنگ... ' : 'Recording... ') + '0s / 8s';
+          stopRecTimer();
+          recInterval = setInterval(function () {
+            recSeconds++;
+            if ($('chat-rec-text')) $('chat-rec-text').textContent = (state.uiLang === 'ur' ? 'ریکارڈنگ... ' : 'Recording... ') + recSeconds + 's / 8s';
+          }, 1000);
+          updateChatActionBtn();
+          state.recTimeout = setTimeout(function () {
+            if (mr.state === 'recording') mr.stop();
+          }, 8000);
+        }).catch(function () {
+          showToast(t('micErr'), true);
+        });
+      }
+
+      /* ============================================================
+         REVEAL & PODIUM + SHAREABLE WINNING CARD
+      ============================================================ */
+      function renderReveal(res, reasonMsg) {
+        SoundFX.reveal();
+        $('reveal-reason').textContent = reasonMsg;
+        $('rev-letter-pill').textContent = state.currentLetter;
+
+        var cats = [
+          { key: 'location', icon: '👤', label: t('location') },
+          { key: 'thing', icon: '📦', label: t('thing') },
+          { key: 'animal', icon: '🦁', label: t('animal') },
+          { key: 'place', icon: '🏛️', label: t('place') }
+        ];
+
+        var wrap = $('reveal-cats');
+        wrap.innerHTML = '';
+
+        for (var c = 0; c < cats.length; c++) {
+          var cat = cats[c];
+          var card = document.createElement('div');
+          card.className = 'cat-card';
+          var html = '<div class="cat-title"><span>' + cat.icon + '</span><span>' + cat.label + '</span></div>';
+
+          for (var i = 0; i < state.players.length; i++) {
+            var p = state.players[i];
+            var r = (res[cat.key] && res[cat.key][p.id]) || { raw: '', badge: 'empty' };
+            var pillClass = 'pill-0';
+            var pillText = t('ptsInvalid');
+            if (r.badge === 'unique') { pillClass = 'pill-10'; pillText = t('pts10'); }
+            else if (r.badge === 'dup') { pillClass = 'pill-5'; pillText = t('pts5'); }
+            else if (r.badge === 'empty') { pillClass = 'pill-empty'; pillText = t('ptsEmpty'); }
+            else if (r.badge === 'wrong') { pillClass = 'pill-0'; pillText = t('ptsWrong'); }
+            else if (r.badge === 'rejected') { pillClass = 'pill-0'; pillText = t('ptsRejected'); }
+
+            var isChallenged = r.challengedBy && r.challengedBy.length > 0;
+            var chHtml = isChallenged
+              ? '<span class="challenge-tag">' + t('challengedBy', r.challengedBy.join(', ')) + '</span>'
+              : '';
+
+            var actionsHtml = '';
+            if (r.raw) {
+              var isAdmin = (state.mode === 'bots' || state.isHost);
+              var isApproved = (r.valid && !r.rejected);
+              if (isAdmin) {
+                actionsHtml +=
+                  '<button type="button" class="act-btn ' + (isApproved ? 'approve-active' : '') + '" data-act="approve" data-cat="' + cat.key + '" data-pid="' + p.id + '" title="Approve">✓</button>' +
+                  '<button type="button" class="act-btn ' + (!isApproved ? 'reject-active' : '') + '" data-act="reject" data-cat="' + cat.key + '" data-pid="' + p.id + '" title="Reject">✗</button>';
+              }
+              actionsHtml +=
+                '<button type="button" class="act-btn ' + (isChallenged ? 'challenge-active' : '') + '" data-act="challenge" data-cat="' + cat.key + '" data-pid="' + p.id + '" data-word="' + r.raw.replace(/"/g, '&quot;') + '" data-pname="' + p.name.replace(/"/g, '&quot;') + '" title="Challenge">' + t('challengeBtn') + '</button>';
+            }
+
+            html +=
+              '<div class="ans-row' + (isChallenged ? ' challenged' : '') + '">' +
+                '<div class="ans-player" style="flex-direction:column; align-items:flex-start;">' +
+                  '<div style="display:flex; align-items:center; gap:5px; width:100%;">' +
+                    '<span>' + p.avatar + '</span>' +
+                    '<span dir="auto" style="font-weight:700; color:#065f46;">' + p.name + '</span>' +
+                    '<span style="color:#6b7280;">:</span>' +
+                    '<span dir="auto" class="ans-word">' + (r.raw || '—') + '</span>' +
+                  '</div>' +
+                  chHtml +
+                '</div>' +
+                '<div class="ans-actions">' +
+                  '<span class="score-pill ' + pillClass + '">' + pillText + '</span>' +
+                  actionsHtml +
+                '</div>' +
+              '</div>';
+          }
+          card.innerHTML = html;
+          wrap.appendChild(card);
+        }
+
+        // Bind Approve / Reject / Challenge buttons
+        var actBtns = wrap.querySelectorAll('[data-act]');
+        for (var a = 0; a < actBtns.length; a++) {
+          actBtns[a].onclick = function () {
+            var act = this.getAttribute('data-act');
+            var catKey = this.getAttribute('data-cat');
+            var pid = this.getAttribute('data-pid');
+            if (act === 'approve') toggleApproveReject(catKey, pid, true);
+            else if (act === 'reject') toggleApproveReject(catKey, pid, false);
+            else if (act === 'challenge') {
+              var me = findPlayer(myId);
+              var myName = (me && me.name) || 'Player';
+              applyChallengeLocal(catKey, pid, myName, this.getAttribute('data-word'), this.getAttribute('data-pname'), true);
+            }
+          };
+        }
+
+        var sb = $('reveal-sb');
+        sb.innerHTML = '';
+        var sorted = state.players.slice().sort(function (a, b) { return b.score - a.score; });
+        for (var s = 0; s < sorted.length; s++) {
+          var div = document.createElement('div');
+          div.className = 'sb-item' + (s === 0 ? ' leader' : '');
+          div.innerHTML = '<span>' + sorted[s].avatar + ' ' + sorted[s].name + '</span><span class="font-en">' + sorted[s].score + '</span>';
+          sb.appendChild(div);
+        }
+
+        var canControl = (state.mode === 'bots' || state.isHost);
+        $('btn-next-round').classList.toggle('hidden', !canControl);
+        $('reveal-wait-admin').classList.toggle('hidden', canControl);
+        $('txt-next-round').textContent = state.currentRound >= state.totalRounds ? t('finalResults') : t('nextRound');
+      }
+
+      function drawWinCard() {
+        var canvas = $('win-card-canvas');
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        var W = canvas.width;
+        var H = canvas.height;
+        var sorted = state.players.slice().sort(function (a, b) { return b.score - a.score; });
+        var winner = sorted[0] || { name: 'Player', avatar: '👑', score: 0 };
+
+        // Background gradient
+        var grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#065f46');
+        grad.addColorStop(0.55, '#064e3b');
+        grad.addColorStop(1, '#022c22');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Decorative border
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(38, 38, W - 76, H - 76);
+
+        // Confetti dots
+        var colors = ['#fbbf24', '#34d399', '#fef3c7', '#f59e0b'];
+        for (var i = 0; i < 36; i++) {
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.globalAlpha = 0.5;
+          var cx = 60 + ((i * 197) % (W - 120));
+          var cy = 60 + ((i * 131) % 240);
+          ctx.beginPath();
+          ctx.arc(cx, cy, 4 + (i % 4), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Title
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fcd34d';
+        ctx.font = 'bold 42px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText('Dimag Wali Larki', W / 2, 118);
+
+        ctx.fillStyle = '#d1fae5';
+        ctx.font = '600 22px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText('CHAMPION RESULT CARD', W / 2, 158);
+
+        // Crown & Winner Circle
+        ctx.font = '88px sans-serif';
+        ctx.fillText('👑', W / 2, 265);
+
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+        ctx.beginPath();
+        ctx.arc(W / 2, 345, 58, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '64px sans-serif';
+        ctx.fillText(winner.avatar, W / 2, 366);
+
+        // Winner Name & Score
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 48px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText(winner.name, W / 2, 460);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 34px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText(winner.score + ' PTS', W / 2, 512);
+
+        // Leaderboard rows
+        var startY = 580;
+        var medals = ['🥇', '🥈', '🥉', '🎖️'];
+        for (var r = 0; r < sorted.length && r < 4; r++) {
+          var p = sorted[r];
+          var ry = startY + r * 72;
+          ctx.fillStyle = r === 0 ? 'rgba(251, 191, 36, 0.92)' : 'rgba(255, 251, 235, 0.95)';
+          ctx.beginPath();
+          ctx.roundRect(70, ry, W - 140, 56, 16);
+          ctx.fill();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#022c22';
+          ctx.font = 'bold 24px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.fillText((medals[r] || '⭐') + '  ' + p.avatar + ' ' + p.name, 96, ry + 36);
+
+          ctx.textAlign = 'right';
+          ctx.fillText(p.score + ' pts', W - 96, ry + 36);
+        }
+
+        // Footer
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = '600 18px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText(new Date().toLocaleDateString() + '  •  ' + state.totalRounds + ' Rounds', W / 2, H - 62);
+      }
+
+      function downloadWinCard() {
+        var canvas = $('win-card-canvas');
+        if (!canvas) return;
+        try {
+          var link = document.createElement('a');
+          link.download = 'dimag-wali-larki-winner.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast(t('savedImg'));
+        } catch (e) {}
+      }
+
+      function shareWinCard() {
+        var canvas = $('win-card-canvas');
+        if (!canvas) return;
+        var sorted = state.players.slice().sort(function (a, b) { return b.score - a.score; });
+        var winner = sorted[0] || { name: 'Player', score: 0 };
+        var shareText = t('waWin', winner.name, winner.score, getShareUrl());
+
+        if (canvas.toBlob && navigator.share && navigator.canShare) {
+          canvas.toBlob(function (blob) {
+            if (!blob) { downloadWinCard(); return; }
+            var file = new File([blob], 'dimag-wali-larki-winner.png', { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+              navigator.share({
+                title: 'Dimag Wali Larki',
+                text: shareText,
+                files: [file]
+              }).catch(function () {});
+            } else {
+              downloadWinCard();
+            }
+          }, 'image/png');
+        } else {
+          downloadWinCard();
+        }
+      }
+
+      function showPodium() {
+        showScreen('screen-podium');
+        SoundFX.fanfare();
+        launchConfetti();
+
+        var sorted = state.players.slice().sort(function (a, b) { return b.score - a.score; });
+        var medals = ['🥇', '🥈', '🥉', '🎖️'];
+        var list = $('podium-list');
+        list.innerHTML = '';
+
+        for (var i = 0; i < sorted.length; i++) {
+          var p = sorted[i];
+          var card = document.createElement('div');
+          card.className = 'podium-card' + (i === 0 ? ' first' : '');
+          card.innerHTML =
+            '<div style="display:flex; align-items:center; gap:10px;">' +
+              '<span style="font-size:24px;">' + (medals[i] || '⭐') + '</span>' +
+              '<span style="font-size:24px;">' + p.avatar + '</span>' +
+              '<span>' + p.name + '</span>' +
+            '</div>' +
+            '<span class="font-en" style="font-size:17px;">' + p.score + ' <small>' + t('ptsWord') + '</small></span>';
+          list.appendChild(card);
+        }
+
+        drawWinCard();
+        $('btn-play-again').classList.toggle('hidden', state.mode === 'online' && !state.isHost);
+      }
+
+      function launchConfetti() {
+        try {
+          var canvas = $('confetti-canvas');
+          canvas.classList.remove('hidden');
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          var ctx = canvas.getContext('2d');
+          var colors = ['#fbbf24', '#10b981', '#f59e0b', '#fef3c7', '#34d399', '#f43f5e'];
+          var pieces = [];
+          for (var i = 0; i < 80; i++) {
+            pieces.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * -canvas.height,
+              w: 6 + Math.random() * 6,
+              h: 8 + Math.random() * 6,
+              c: colors[i % colors.length],
+              vy: 2.5 + Math.random() * 3.5,
+              vx: (Math.random() - 0.5) * 2
+            });
+          }
+          var frames = 0;
+          function step() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (var j = 0; j < pieces.length; j++) {
+              var p = pieces[j];
+              p.y += p.vy;
+              p.x += p.vx;
+              ctx.fillStyle = p.c;
+              ctx.fillRect(p.x, p.y, p.w, p.h);
+            }
+            frames++;
+            if (frames < 150) requestAnimationFrame(step);
+            else canvas.classList.add('hidden');
+          }
+          step();
+        } catch (e) {}
+      }
+
+      /* ============================================================
+         EVENTS
+      ============================================================ */
+      var lastSentFilled = -1;
+
+      function bindEvents() {
+        $('btn-lang').onclick = function () {
+          SoundFX.click();
+          state.uiLang = state.uiLang === 'ur' ? 'en' : 'ur';
+          if (state.mode !== 'online' || !$('screen-home').classList.contains('hidden')) {
+            state.gameLang = state.uiLang;
+          }
+          safeSave('dwl_lang', state.uiLang);
+          applyLang();
+        };
+
+        $('btn-sound').onclick = function () {
+          SoundFX.muted = !SoundFX.muted;
+          $('btn-sound').textContent = SoundFX.muted ? '🔇' : '🔊';
+          if (!SoundFX.muted) SoundFX.click();
+        };
+
+        $('btn-header-exit').onclick = function () {
+          SoundFX.click();
+          if (!window.confirm(t('exitConfirm'))) return;
+          state.roundActive = false;
+          state.chatOpen = false;
+          $('chat-backdrop').classList.add('hidden');
+          $('ov-spinner').classList.add('hidden');
+          $('ov-stopped').classList.add('hidden');
+          clearTimers();
+          clearChatHistory();
+          disconnectOnline();
+          showScreen('screen-home');
+        };
+
+        $('btn-create-room').onclick = function () { SoundFX.click(); createOnlineRoom(); };
+        $('btn-join-room').onclick = function () { SoundFX.click(); joinOnlineRoom(); };
+        $('btn-mode-bots').onclick = function () { SoundFX.click(); startBotsMode(); };
+
+        $('btn-copy-code').onclick = function () {
+          SoundFX.click();
+          if (copyText(state.roomCode)) showToast(t('copied'));
+        };
+
+        $('btn-share-wa').onclick = function () {
+          SoundFX.click();
+          var url = 'https://wa.me/?text=' + encodeURIComponent(t('waInvite', state.roomCode, getShareUrl()));
+          window.open(url, '_blank');
+        };
+
+        var aBtns = document.querySelectorAll('[data-alpha]');
+        for (var i = 0; i < aBtns.length; i++) {
+          aBtns[i].onclick = function () {
+            if (!state.isHost) return;
+            SoundFX.click();
+            state.gameLang = this.getAttribute('data-alpha');
+            updateLobbyPills();
+            broadcastRoomState();
+          };
+        }
+
+        var rBtns = document.querySelectorAll('[data-rounds]');
+        for (var j = 0; j < rBtns.length; j++) {
+          rBtns[j].onclick = function () {
+            if (!state.isHost) return;
+            SoundFX.click();
+            state.totalRounds = parseInt(this.getAttribute('data-rounds'), 10);
+            updateLobbyPills();
+            broadcastRoomState();
+          };
+        }
+
+        $('btn-start-online').onclick = function () {
+          SoundFX.click();
+          if (state.players.length < 2) {
+            showToast(t('errMinPlayers'), true);
+            return;
+          }
+          beginNextRoundHost();
+        };
+
+        $('btn-leave-lobby').onclick = function () {
+          SoundFX.click();
+          clearChatHistory();
+          disconnectOnline();
+          showScreen('screen-home');
+        };
+
+        // Chat box events
+        $('btn-chat-toggle').onclick = function () {
+          SoundFX.click();
+          state.chatOpen = true;
+          state.chatUnread = 0;
+          updateChatBadge();
+          renderChatMessages();
+          $('chat-backdrop').classList.remove('hidden');
+        };
+        $('btn-chat-close').onclick = function () {
+          state.chatOpen = false;
+          $('chat-backdrop').classList.add('hidden');
+        };
+        $('chat-backdrop').onclick = function (e) {
+          if (e.target === $('chat-backdrop')) {
+            state.chatOpen = false;
+            $('chat-backdrop').classList.add('hidden');
+          }
+        };
+        $('inp-chat-msg').addEventListener('input', updateChatActionBtn);
+        $('inp-chat-msg').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); sendChatText(); }
+        });
+        $('btn-chat-action').onclick = function () {
+          if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+            toggleVoiceRecord();
+          } else if ($('inp-chat-msg').value.trim()) {
+            sendChatText();
+          } else {
+            toggleVoiceRecord();
+          }
+        };
+
+        var emoteBtns = document.querySelectorAll('.emote-btn');
+        for (var eIdx = 0; eIdx < emoteBtns.length; eIdx++) {
+          emoteBtns[eIdx].onclick = function () {
+            var inp = $('inp-chat-msg');
+            inp.value += this.textContent;
+            updateChatActionBtn();
+            inp.focus();
+          };
+        }
+
+        var gameInps = document.querySelectorAll('.game-inp');
+        for (var g = 0; g < gameInps.length; g++) {
+          gameInps[g].addEventListener('input', function () {
+            var ans = readInputs();
+            var filled = 0;
+            if (ans.location.length >= 2) filled++;
+            if (ans.thing.length >= 2) filled++;
+            if (ans.animal.length >= 2) filled++;
+            if (ans.place.length >= 2) filled++;
+
+            var me = findPlayer(myId);
+            if (me) {
+              me.filled = filled;
+              renderStrip();
+            }
+            if (state.mode === 'online' && filled !== lastSentFilled) {
+              lastSentFilled = filled;
+              sendRoomMsg('PROGRESS', { id: myId, filled: filled });
+            }
+
+            var btn = $('btn-done');
+            btn.disabled = filled < 4;
+            btn.classList.toggle('btn-pulse', filled === 4);
+          });
+        }
+
+        $('btn-done').onclick = function () {
+          if (!state.roundActive) return;
+          var me = findPlayer(myId);
+          var myName = me ? me.name : 'Player';
+          if (state.mode === 'online') {
+            sendRoomMsg('STOP_ROUND', { stopperName: myName, elapsedSec: state.elapsedSec });
+            lockAndSubmitOnline(myName, state.elapsedSec);
+          } else {
+            endBotsRound(myName);
+          }
+        };
+
+        $('btn-admin-force-stop').onclick = function () {
+          if (!state.roundActive) return;
+          if (state.mode === 'online' && !state.isHost) return;
+          var label = state.uiLang === 'ur' ? 'ایڈمن' : 'Admin';
+          if (state.mode === 'online') {
+            sendRoomMsg('STOP_ROUND', { stopperName: label, elapsedSec: state.elapsedSec });
+            lockAndSubmitOnline(label, state.elapsedSec);
+          } else {
+            endBotsRound(label);
+          }
+        };
+
+        $('btn-next-round').onclick = function () {
+          SoundFX.click();
+          beginNextRoundHost();
+        };
+
+        $('btn-share-win-img').onclick = function () { SoundFX.click(); shareWinCard(); };
+        $('btn-download-win-img').onclick = function () { SoundFX.click(); downloadWinCard(); };
+        $('btn-share-win-wa').onclick = function () {
+          SoundFX.click();
+          var sorted = state.players.slice().sort(function (a, b) { return b.score - a.score; });
+          var winner = sorted[0] || { name: 'Player', score: 0 };
+          var url = 'https://wa.me/?text=' + encodeURIComponent(t('waWin', winner.name, winner.score, getShareUrl()));
+          window.open(url, '_blank');
+        };
+
+        $('btn-play-again').onclick = function () {
+          SoundFX.click();
+          clearChatHistory();
+          if (state.mode === 'bots') {
+            startBotsMode();
+          } else if (state.isHost) {
+            state.currentRound = 0;
+            state.usedLetters = [];
+            for (var i = 0; i < state.players.length; i++) state.players[i].score = 0;
+            beginNextRoundHost();
+          }
+        };
+
+        $('btn-pod-home').onclick = function () {
+          SoundFX.click();
+          clearTimers();
+          clearChatHistory();
+          disconnectOnline();
+          showScreen('screen-home');
+        };
+      }
+
+      /* BOOT */
+      var savedName = safeLoad('dwl_name', '');
+      if (savedName) $('inp-name').value = savedName;
+
+      // Auto-fill room code from ?room=XXXX link
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var urlRoom = params.get('room');
+        if (urlRoom) {
+          $('inp-room-code').value = urlRoom.toUpperCase().slice(0, 4);
+        }
+      } catch (e) {}
+
+      renderAvatars();
+      applyLang();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
