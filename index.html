@@ -314,9 +314,25 @@
       flex-shrink: 0;
     }
 
-    .chat-mic-btn { background: #f59e0b; color: #1c1917; }
-    .chat-mic-btn.recording { background: #e11d48; color: #fff; animation: pulseGold 1s infinite; }
-    .chat-send-btn { background: #10b981; color: #fff; font-weight: 800; }
+    .chat-action-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: none;
+      background: #25d366;
+      color: #022c22;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 211, 102, 0.35);
+    }
+
+    .chat-action-btn:active { transform: scale(0.92); }
+    .chat-action-btn.recording { background: #e11d48; color: #fff; animation: pulseGold 1s infinite; }
 
     .chat-emotes {
       display: flex;
@@ -1286,9 +1302,8 @@
         <button type="button" class="emote-btn">😜</button>
       </div>
       <div class="chat-input-bar">
-        <button id="btn-chat-mic" type="button" class="chat-icon-btn chat-mic-btn" title="Voice message">🎤</button>
-        <input id="inp-chat-msg" type="text" maxlength="200" placeholder="پیغام لکھیں..." />
-        <button id="btn-chat-send" type="button" class="chat-icon-btn chat-send-btn" title="Send">➤</button>
+        <input id="inp-chat-msg" type="text" maxlength="200" placeholder="پیغام لکھیں..." style="border-radius:999px; padding:10px 16px;" />
+        <button id="btn-chat-action" type="button" class="chat-action-btn" title="Voice / Send">🎤</button>
       </div>
     </div>
   </div>
@@ -2662,11 +2677,24 @@
         box.scrollTop = box.scrollHeight;
       }
 
+      function updateChatActionBtn() {
+        var btn = $('btn-chat-action');
+        if (!btn) return;
+        if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+          btn.textContent = '■';
+          btn.classList.add('recording');
+          return;
+        }
+        btn.classList.remove('recording');
+        btn.textContent = $('inp-chat-msg').value.trim() ? '➤' : '🎤';
+      }
+
       function sendChatText() {
         var inp = $('inp-chat-msg');
         var text = inp.value.trim();
         if (!text) return;
         inp.value = '';
+        updateChatActionBtn();
         var me = findPlayer(myId);
         var myName = (me && me.name) || $('inp-name').value.trim() || 'Player';
         var myAv = (me && me.avatar) || state.avatar;
@@ -2677,7 +2705,6 @@
       }
 
       function toggleVoiceRecord() {
-        var btn = $('btn-chat-mic');
         if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
           state.mediaRecorder.stop();
           return;
@@ -2690,14 +2717,15 @@
           var chunks = [];
           var mr = new MediaRecorder(stream);
           state.mediaRecorder = mr;
-          btn.classList.add('recording');
+          updateChatActionBtn();
           showToast(t('micRecording'));
 
           mr.ondataavailable = function (ev) {
             if (ev.data && ev.data.size > 0) chunks.push(ev.data);
           };
           mr.onstop = function () {
-            btn.classList.remove('recording');
+            state.mediaRecorder = null;
+            updateChatActionBtn();
             if (state.recTimeout) { clearTimeout(state.recTimeout); state.recTimeout = null; }
             stream.getTracks().forEach(function (tr) { tr.stop(); });
             var blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
@@ -3123,17 +3151,26 @@
             $('chat-backdrop').classList.add('hidden');
           }
         };
-        $('btn-chat-send').onclick = function () { sendChatText(); };
+        $('inp-chat-msg').addEventListener('input', updateChatActionBtn);
         $('inp-chat-msg').addEventListener('keydown', function (e) {
           if (e.key === 'Enter') { e.preventDefault(); sendChatText(); }
         });
-        $('btn-chat-mic').onclick = function () { toggleVoiceRecord(); };
+        $('btn-chat-action').onclick = function () {
+          if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+            toggleVoiceRecord();
+          } else if ($('inp-chat-msg').value.trim()) {
+            sendChatText();
+          } else {
+            toggleVoiceRecord();
+          }
+        };
 
         var emoteBtns = document.querySelectorAll('.emote-btn');
         for (var eIdx = 0; eIdx < emoteBtns.length; eIdx++) {
           emoteBtns[eIdx].onclick = function () {
             var inp = $('inp-chat-msg');
             inp.value += this.textContent;
+            updateChatActionBtn();
             inp.focus();
           };
         }
