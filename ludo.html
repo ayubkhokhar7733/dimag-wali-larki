@@ -884,20 +884,28 @@
         cells[TRACK[39][0]][TRACK[39][1]].classList.add('blue-path');
       }
 
+      var FINISH_POS = 56;
+
+      function getActivePlayerIndices() {
+        if (state.mode === 'online' && state.onlinePlayers.length === 2) return [0, 2]; // Opposite corners: Red vs Yellow
+        if (state.mode === 'online' && state.onlinePlayers.length === 3) return [0, 1, 2];
+        return [0, 1, 2, 3];
+      }
+
       function getCoord(pIdx, tIdx) {
         var pos = state.tokens[pIdx][tIdx];
         var pl = PLAYERS[pIdx];
         if (pos === -1) return pl.home[tIdx];
         if (pos >= 0 && pos <= 50) return TRACK[(pl.startIdx + pos) % 52];
-        if (pos >= 51 && pos <= 56) return pl.stretch[pos - 51];
+        if (pos >= 51 && pos <= 55) return pl.stretch[pos - 51];
         return [7, 7];
       }
 
       function canMove(pIdx, tIdx, dice) {
         var pos = state.tokens[pIdx][tIdx];
-        if (pos === 57) return false;
+        if (pos >= FINISH_POS) return false;
         if (pos === -1) return dice === 6;
-        return pos + dice <= 57;
+        return pos + dice <= FINISH_POS;
       }
 
       function getMovableTokens(pIdx, dice) {
@@ -914,11 +922,12 @@
 
         var movable = (state.rolled && !state.gameOver) ? getMovableTokens(state.turn, state.dice) : [];
 
-        var activeCount = (state.mode === 'online' && state.onlinePlayers.length > 0) ? state.onlinePlayers.length : 4;
-        for (var p = 0; p < activeCount; p++) {
+        var activeList = getActivePlayerIndices();
+        for (var ai = 0; ai < activeList.length; ai++) {
+          var p = activeList[ai];
           for (var t = 0; t < 4; t++) {
             var pos = state.tokens[p][t];
-            if (pos === 57) continue;
+            if (pos >= FINISH_POS) continue;
             var rc = getCoord(p, t);
             var cell = cells[rc[0]][rc[1]];
             var tok = document.createElement('div');
@@ -939,13 +948,20 @@
         document.getElementById('turn-dot').style.background = pl.color;
         document.getElementById('turn-name').textContent = pl.name + "'s Turn";
 
-        var activeCount = (state.mode === 'online' && state.onlinePlayers.length > 0) ? state.onlinePlayers.length : 4;
+        var activeList = getActivePlayerIndices();
         for (var y = 0; y < 4; y++) {
           var yEl = document.getElementById('yard-' + y);
           if (yEl) {
-            yEl.classList.toggle('active-yard', y === state.turn && !state.gameOver && y < activeCount);
-            yEl.style.opacity = y < activeCount ? '1' : '0.32';
+            var isUsed = activeList.indexOf(y) !== -1;
+            yEl.classList.toggle('active-yard', y === state.turn && !state.gameOver && isUsed);
+            yEl.style.opacity = isUsed ? '1' : '0.28';
           }
+        }
+
+        // Hide WhatsApp / room code panel automatically once online game starts
+        var oPanel = document.getElementById('online-panel');
+        if (oPanel) {
+          oPanel.classList.toggle('hidden', state.mode !== 'online' || state.onlineStarted);
         }
 
         var isMine = (state.mode !== 'online') || (state.turn === state.mySlot);
@@ -955,9 +971,10 @@
 
         var grid = document.getElementById('scores-grid');
         grid.innerHTML = '';
-        for (var p = 0; p < activeCount; p++) {
+        for (var ai = 0; ai < activeList.length; ai++) {
+          var p = activeList[ai];
           var done = 0;
-          for (var t = 0; t < 4; t++) if (state.tokens[p][t] === 57) done++;
+          for (var t = 0; t < 4; t++) if (state.tokens[p][t] >= FINISH_POS) done++;
           var card = document.createElement('div');
           card.className = 'score-card' + (p === state.turn ? ' active' : '');
           card.innerHTML =
@@ -979,8 +996,9 @@
       function nextTurn() {
         if (state.gameOver) return;
         state.rolled = false;
-        var activeCount = state.mode === 'online' ? Math.max(2, state.onlinePlayers.length) : 4;
-        state.turn = (state.turn + 1) % activeCount;
+        var activeList = getActivePlayerIndices();
+        var curIdx = activeList.indexOf(state.turn);
+        state.turn = activeList[(curIdx + 1) % activeList.length];
         setStatus('Tap dice to roll');
         renderUI();
         if (state.mode === 'bots' && state.turn !== 0) {
@@ -1063,7 +1081,7 @@
         }
 
         var finishedCount = 0;
-        for (var k = 0; k < 4; k++) if (state.tokens[pIdx][k] === 57) finishedCount++;
+        for (var k = 0; k < 4; k++) if (state.tokens[pIdx][k] >= FINISH_POS) finishedCount++;
         if (finishedCount === 4) {
           state.gameOver = true;
           Sound.win();
@@ -1076,9 +1094,9 @@
           return;
         }
 
-        if (dice === 6 || captured || newPos === 57) {
+        if (dice === 6 || captured || newPos === FINISH_POS) {
           state.rolled = false;
-          setStatus(captured ? 'Captured! Extra turn!' : (newPos === 57 ? 'Home! Extra turn!' : 'Rolled 6! Extra turn!'));
+          setStatus(captured ? 'Captured! Extra turn!' : (newPos === FINISH_POS ? 'Home! Extra turn!' : 'Rolled 6! Extra turn!'));
           renderUI();
           if (state.mode === 'online') syncOnlineState();
           if (state.mode === 'bots' && state.turn !== 0) {
@@ -1214,11 +1232,14 @@
       function renderOnlineLobby() {
         document.getElementById('ludo-room-code').textContent = state.roomCode || '----';
         var el = document.getElementById('ludo-lobby-players');
+        var activeList = getActivePlayerIndices();
         var names = [];
         for (var i = 0; i < state.onlinePlayers.length; i++) {
           var p = state.onlinePlayers[i];
-          names.push((i + 1) + '. ' + p.name + ' (' + PLAYERS[i].name + (i === 0 ? ' - Admin' : '') + ')');
-          PLAYERS[i].name = p.name;
+          var seatIdx = activeList[i] !== undefined ? activeList[i] : i;
+          var colorName = ['Red', 'Green', 'Yellow', 'Blue'][seatIdx] || 'Red';
+          names.push((i + 1) + '. ' + p.name + ' (' + colorName + (i === 0 ? ' - Admin' : '') + ')');
+          PLAYERS[seatIdx].name = p.name;
         }
         el.innerHTML = names.length ? names.join('<br>') : 'Waiting for players...';
         document.getElementById('btn-ludo-start').classList.toggle('hidden', !state.isHost || state.onlineStarted);
@@ -1242,8 +1263,11 @@
         ludoRoomRef.child('players').on('value', function (snap) {
           var val = snap.val();
           state.onlinePlayers = val ? Object.keys(val).map(function (k) { return val[k]; }) : [];
+          var activeList = getActivePlayerIndices();
           for (var i = 0; i < state.onlinePlayers.length; i++) {
-            if (state.onlinePlayers[i].id === myLudoId) state.mySlot = i;
+            if (state.onlinePlayers[i].id === myLudoId) {
+              state.mySlot = activeList[i] !== undefined ? activeList[i] : i;
+            }
           }
           renderOnlineLobby();
           renderUI();
