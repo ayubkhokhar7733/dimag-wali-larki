@@ -10,7 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <style>
     :root {
@@ -1716,10 +1717,33 @@
       }
 
       /* ============================================================
-         ONLINE RELAY (PeerJS WebRTC - Zero CORS, Direct P2P)
+         ONLINE RELAY (Firebase Realtime Database - game-apni)
       ============================================================ */
-      function getHostPeerId() {
-        return 'dwl-pk-room-' + state.roomCode.toUpperCase();
+      var FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyDsU7f0Afu1GpWXZVIG_sZGdZmYA-BRYxE',
+        authDomain: 'game-apni.firebaseapp.com',
+        databaseURL: 'https://game-apni-default-rtdb.firebaseio.com',
+        projectId: 'game-apni',
+        storageBucket: 'game-apni.firebasestorage.app',
+        messagingSenderId: '644237134932',
+        appId: '1:644237134932:web:02793b5f18d002c80ef1c1',
+        measurementId: 'G-FMVMSX1X97'
+      };
+
+      var fbDb = null;
+      var fbRoomRef = null;
+      var fbConnRef = null;
+
+      function ensureFirebase() {
+        if (fbDb) return fbDb;
+        try {
+          if (typeof firebase === 'undefined') return null;
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+          fbDb = firebase.database();
+          return fbDb;
+        } catch (e) {
+          return null;
+        }
       }
 
       function setConnStatus(ok) {
@@ -1741,7 +1765,7 @@
       }
 
       function sendRoomMsg(type, data) {
-        if (state.mode !== 'online' || !state.roomCode) return;
+        if (state.mode !== 'online' || !state.roomCode || !fbRoomRef) return;
         var payload = {
           msgId: myId + '_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
           senderId: myId,
@@ -1749,43 +1773,20 @@
           data: data || {}
         };
         state.seenMsgs[payload.msgId] = true;
-        if (state.isHost) {
-          var keys = Object.keys(state.hostConns);
-          for (var i = 0; i < keys.length; i++) {
-            var c = state.hostConns[keys[i]];
-            if (c && c.open) {
-              try { c.send(payload); } catch (e) {}
-            }
-          }
-        } else if (state.guestConn && state.guestConn.open) {
-          try { state.guestConn.send(payload); } catch (e) {}
-        }
-      }
-
-      function relayFromHost(payload, excludeConn) {
-        var keys = Object.keys(state.hostConns);
-        for (var i = 0; i < keys.length; i++) {
-          var c = state.hostConns[keys[i]];
-          if (c && c.open && c !== excludeConn) {
-            try { c.send(payload); } catch (e) {}
-          }
-        }
+        try {
+          fbRoomRef.push(payload).catch(function () {});
+        } catch (e) {}
       }
 
       function disconnectOnline() {
         clearOnlineLoops();
-        if (state.guestConn) {
-          try { state.guestConn.close(); } catch (e) {}
-          state.guestConn = null;
+        if (fbRoomRef) {
+          try { fbRoomRef.off(); } catch (e) {}
+          fbRoomRef = null;
         }
-        var keys = Object.keys(state.hostConns || {});
-        for (var i = 0; i < keys.length; i++) {
-          try { state.hostConns[keys[i]].close(); } catch (e) {}
-        }
-        state.hostConns = {};
-        if (state.peer) {
-          try { state.peer.destroy(); } catch (e) {}
-          state.peer = null;
+        if (fbConnRef) {
+          try { fbConnRef.off(); } catch (e) {}
+          fbConnRef = null;
         }
         state.connected = false;
         state.joinedAck = false;
@@ -1795,59 +1796,38 @@
         disconnectOnline();
         setConnStatus(false);
 
-        if (typeof Peer === 'undefined') {
-          showToast('PeerJS failed to load. Check internet connection.', true);
+        var db = ensureFirebase();
+        if (!db) {
+          showToast('Firebase failed to load. Check internet connection.', true);
           return;
         }
 
-        var peerId = state.isHost ? getHostPeerId() : undefined;
-        var peer = new Peer(peerId, { debug: 0 });
-        state.peer = peer;
+        fbConnRef = db.ref('.info/connected');
+        fbConnRef.on('value', function (snap) {
+          setConnStatus(snap.val() === true);
+        });
 
-        peer.on('open', function () {
-          if (state.isHost) {
-            setConnStatus(true);
+        fbRoomRef = db.ref('rooms/' + state.roomCode.toUpperCase() + '/events');
+        var opened = false;
+
+        function fireOpen() {
+          if (!opened) {
+            opened = true;
             if (onOpenCallback) onOpenCallback();
-          } else {
-            var conn = peer.connect(getHostPeerId(), { reliable: true });
-            state.guestConn = conn;
-            conn.on('open', function () {
-              setConnStatus(true);
-              if (onOpenCallback) onOpenCallback();
-            });
-            conn.on('data', function (msg) {
-              if (!msg || !msg.msgId || state.seenMsgs[msg.msgId]) return;
-              state.seenMsgs[msg.msgId] = true;
-              handleRoomMessage(msg);
-            });
-            conn.on('close', function () { setConnStatus(false); });
-            conn.on('error', function () { setConnStatus(false); });
           }
-        });
+        }
 
-        peer.on('connection', function (conn) {
-          if (!state.isHost) return;
-          state.hostConns[conn.peer] = conn;
-          conn.on('open', function () {
-            setConnStatus(true);
-            broadcastRoomState();
-          });
-          conn.on('data', function (msg) {
-            if (!msg || !msg.msgId || state.seenMsgs[msg.msgId]) return;
-            state.seenMsgs[msg.msgId] = true;
-            // Relay peer messages (chat, voice, progress, stop, challenge) to other guests
-            if (msg.type === 'CHAT_MSG' || msg.type === 'VOICE_MSG' || msg.type === 'PROGRESS' || msg.type === 'STOP_ROUND' || msg.type === 'CHALLENGE_ANSWER') {
-              relayFromHost(msg, conn);
-            }
-            handleRoomMessage(msg);
-          });
-          conn.on('close', function () {
-            delete state.hostConns[conn.peer];
-          });
-        });
+        if (state.isHost) {
+          fbRoomRef.remove().then(fireOpen).catch(fireOpen);
+        } else {
+          fireOpen();
+        }
 
-        peer.on('error', function () {
-          setConnStatus(false);
+        fbRoomRef.on('child_added', function (snap) {
+          var msg = snap.val();
+          if (!msg || !msg.msgId || state.seenMsgs[msg.msgId]) return;
+          state.seenMsgs[msg.msgId] = true;
+          handleRoomMessage(msg);
         });
       }
 
