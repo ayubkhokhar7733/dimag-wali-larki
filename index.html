@@ -1143,6 +1143,10 @@
           <span>🔔</span>
           <span id="txt-done-btn">ہو گیا! سب کو روکیں!</span>
         </button>
+        <button id="btn-admin-force-stop" type="button" class="btn btn-glass btn-sm hidden">
+          <span>⏭️</span>
+          <span id="txt-admin-force-stop">ایڈمن: راؤنڈ روکیں / نتائج دکھائیں</span>
+        </button>
       </section>
 
       <!-- SCREEN 4: REVEAL & SCORING -->
@@ -1367,6 +1371,7 @@
           animal: 'جانور کا نام',
           place: 'جگہ کا نام',
           doneBtn: 'ہو گیا! سب کو روکیں!',
+          adminForceStop: 'ایڈمن: راؤنڈ روکیں / نتائج دکھائیں',
           spinChoosing: 'حرف منتخب ہو رہا ہے...',
           spinReady: 'تیار ہو جائیں!',
           stopTitle: 'راؤنڈ رک گیا!',
@@ -1447,6 +1452,7 @@
           animal: 'Animal Name',
           place: 'Place Name',
           doneBtn: 'DONE! STOP ALL!',
+          adminForceStop: 'Admin: Stop Round / Show Results',
           spinChoosing: 'Picking a letter...',
           spinReady: 'Get Ready!',
           stopTitle: 'Round Stopped!',
@@ -1998,6 +2004,7 @@
         $('lbl-cat-animal').textContent = t('animal');
         $('lbl-cat-place').textContent = t('place');
         $('txt-done-btn').textContent = t('doneBtn');
+        $('txt-admin-force-stop').textContent = t('adminForceStop');
 
         $('lbl-rev-letter').textContent = t('revLetter');
         $('lbl-scoreboard').textContent = t('scoreboard');
@@ -2223,6 +2230,7 @@
         $('game-round-badge').textContent = t('roundOf', state.currentRound, state.totalRounds);
         $('target-letter-box').textContent = state.currentLetter;
         $('game-conn-mini').classList.toggle('hidden', state.mode !== 'online');
+        $('btn-admin-force-stop').classList.toggle('hidden', !(state.mode === 'bots' || state.isHost));
 
         runSpinner(function () {
           resetGameInputs();
@@ -3101,6 +3109,18 @@
             lockAndSubmitOnline(myName, state.elapsedSec);
           } else {
             endBotsRound(myName);
+          }
+        };
+
+        $('btn-admin-force-stop').onclick = function () {
+          if (!state.roundActive) return;
+          if (state.mode === 'online' && !state.isHost) return;
+          var label = state.uiLang === 'ur' ? 'ایڈمن' : 'Admin';
+          if (state.mode === 'online') {
+            sendRoomMsg('STOP_ROUND', { stopperName: label, elapsedSec: state.elapsedSec });
+            lockAndSubmitOnline(label, state.elapsedSec);
+          } else {
+            endBotsRound(label);
           }
         };
 
