@@ -588,8 +588,179 @@ function previews(){document.querySelectorAll('canvas[data-prev]').forEach(pc=>{
 $('pname').value=S.name;if(!VEH[S.veh])S.veh='rickshaw';syncVeh();resetWorld();renderBoards();fit();previews();
 syncMusic();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{texCache={};previews();});
+window.__pwsState=()=>({mode:S.mode,score:S.score,veh:S.veh,name:S.name,x:S.x});
+window.__pwsStart=()=>{const b=document.querySelector('#start button, .cta, button');if(b&&S.mode!=='play')b.click();};
 requestAnimationFrame(frame);
 })();
 </script>
 
+<!-- Firebase RTDB Online Multiplayer Widget (game-apni) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  #pws-mp-nav { position: fixed; top: 8px; right: 8px; z-index: 9990; display: flex; gap: 6px; }
+  #pws-mp-nav a, #pws-mp-nav button {
+    border: 1.5px solid #f6c21a; background: rgba(14,27,32,.9); color: #f6c21a;
+    border-radius: 999px; padding: 6px 11px; font: 800 12px/1 system-ui, sans-serif;
+    text-decoration: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.45);
+  }
+  #pws-mp-live {
+    position: fixed; top: 44px; right: 8px; z-index: 9989; min-width: 150px;
+    background: rgba(14,27,32,.86); border: 1px solid rgba(246,194,26,.45);
+    border-radius: 10px; padding: 6px 9px; color: #f4eddb; font: 700 11px/1.4 system-ui, sans-serif;
+    display: none; pointer-events: none;
+  }
+  #pws-mp-live .row { display: flex; justify-content: space-between; gap: 10px; }
+  #pws-mp-live .me { color: #f6c21a; }
+  #pws-mp-ov {
+    position: fixed; inset: 0; z-index: 9999; background: rgba(2,20,24,.88);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #pws-mp-card {
+    width: 100%; max-width: 340px; background: #fffbeb; color: #0e1b20;
+    border: 2px solid #f6c21a; border-radius: 18px; padding: 16px; text-align: center;
+    font-family: system-ui, sans-serif; display: flex; flex-direction: column; gap: 9px;
+  }
+  #pws-mp-card input {
+    width: 100%; padding: 9px 11px; border-radius: 10px; border: 2px solid #9db2ae;
+    font: 700 14px system-ui, sans-serif; box-sizing: border-box;
+  }
+  #pws-mp-card button {
+    width: 100%; border: none; border-radius: 10px; padding: 10px;
+    font: 800 13px system-ui, sans-serif; cursor: pointer;
+  }
+</style>
+<div id="pws-mp-nav">
+  <a href="index.html">← Games</a>
+  <button id="pws-mp-open" type="button">🌐 Online</button>
+</div>
+<div id="pws-mp-live"></div>
+<div id="pws-mp-ov">
+  <div id="pws-mp-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:15px;">Online Race Room (2-4)</strong>
+      <button id="pws-mp-close" type="button" style="width:auto; background:transparent; font-size:16px; padding:2px 6px;">✕</button>
+    </div>
+    <input id="pws-mp-name" type="text" maxlength="16" placeholder="Driver name..." />
+    <div id="pws-mp-actions" style="display:flex; flex-direction:column; gap:7px;">
+      <button id="pws-mp-create" type="button" style="background:#f6c21a; color:#0e1b20;">👑 Create Room</button>
+      <div style="display:flex; gap:6px;">
+        <input id="pws-mp-code" type="text" maxlength="4" placeholder="CODE" style="text-transform:uppercase; letter-spacing:3px; text-align:center;" />
+        <button id="pws-mp-join" type="button" style="width:auto; padding:0 16px; background:#0e1b20; color:#f6c21a;">Join</button>
+      </div>
+    </div>
+    <div id="pws-mp-lobby" style="display:none; flex-direction:column; gap:7px;">
+      <div id="pws-mp-code-show" style="background:#0e1b20; color:#f6c21a; padding:8px; border-radius:10px; font-weight:800; letter-spacing:4px; font-size:19px;">----</div>
+      <div id="pws-mp-list" style="font-size:12px; font-weight:700; color:#065f46;"></div>
+      <button id="pws-mp-wa" type="button" style="background:#25d366; color:#022c22;">💬 Share Invite on WhatsApp</button>
+      <button id="pws-mp-start" type="button" style="display:none; background:#16a34a; color:#fff;">🚀 Start Race for All</button>
+      <div id="pws-mp-wait" style="display:none; font-size:12px; font-weight:700; color:#0f766e;">⏳ Waiting for Admin to start...</div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const CFG = {
+    apiKey:'AIzaSyDsU7f0Afu1GpWXZVIG_sZGdZmYA-BRYxE',
+    authDomain:'game-apni.firebaseapp.com',
+    databaseURL:'https://game-apni-default-rtdb.firebaseio.com',
+    projectId:'game-apni',
+    storageBucket:'game-apni.firebasestorage.app',
+    messagingSenderId:'644237134932',
+    appId:'1:644237134932:web:02793b5f18d002c80ef1c1'
+  };
+  let db=null, roomRef=null, code='', isHost=false, syncIv=null, players={};
+  const myId='pws_'+Math.random().toString(36).slice(2,8);
+  const el=id=>document.getElementById(id);
+
+  function getDb(){
+    if(db) return db;
+    if(typeof firebase==='undefined') return null;
+    if(!firebase.apps.length) firebase.initializeApp(CFG);
+    return (db=firebase.database());
+  }
+  function getName(){
+    const v=(el('pws-mp-name').value || (document.getElementById('pname')&&document.getElementById('pname').value) || 'Driver').trim();
+    try{localStorage.setItem('dwl_name',v);}catch(e){}
+    return v;
+  }
+  function renderLive(){
+    const box=el('pws-mp-live');
+    const keys=Object.keys(players);
+    if(!code || !keys.length){ box.style.display='none'; return; }
+    box.style.display='block';
+    const sorted=keys.map(k=>({id:k,...players[k]})).sort((a,b)=>(b.score||0)-(a.score||0));
+    box.innerHTML=sorted.map((p,i)=>`<div class="row ${p.id===myId?'me':''}"><span>${i+1}. ${p.name}</span><span>${p.mode==='dead'?'💥':(p.score||0)}</span></div>`).join('');
+    el('pws-mp-list').textContent=sorted.map(p=>p.name).join(', ')+' ('+sorted.length+'/4)';
+  }
+  function attach(c){
+    const d=getDb(); if(!d) return;
+    code=c;
+    if(roomRef) roomRef.off();
+    roomRef=d.ref('pole_rooms/'+code);
+    roomRef.child('players').on('value',s=>{ players=s.val()||{}; renderLive(); });
+    roomRef.child('started').on('value',s=>{
+      if(s.val()===true){
+        el('pws-mp-ov').style.display='none';
+        if(window.__pwsStart) window.__pwsStart();
+      }
+    });
+    if(syncIv) clearInterval(syncIv);
+    syncIv=setInterval(()=>{
+      if(!roomRef || !window.__pwsState) return;
+      const st=window.__pwsState();
+      roomRef.child('players/'+myId).set({name:getName(),score:st.score||0,mode:st.mode||'title',veh:st.veh||'bike'}).catch(()=>{});
+    }, 500);
+  }
+
+  el('pws-mp-open').onclick=()=>{
+    if(!el('pws-mp-name').value) el('pws-mp-name').value=getName();
+    el('pws-mp-ov').style.display='flex';
+  };
+  el('pws-mp-close').onclick=()=>{ el('pws-mp-ov').style.display='none'; };
+  el('pws-mp-create').onclick=()=>{
+    const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let c=''; for(let i=0;i<4;i++) c+=chars[Math.floor(Math.random()*chars.length)];
+    isHost=true;
+    const d=getDb(); if(!d) return;
+    const init={started:false,players:{}};
+    init.players[myId]={name:getName(),score:0,mode:'title',veh:'bike'};
+    d.ref('pole_rooms/'+c).set(init).then(()=>{
+      el('pws-mp-code-show').textContent=c;
+      el('pws-mp-actions').style.display='none';
+      el('pws-mp-lobby').style.display='flex';
+      el('pws-mp-start').style.display='block';
+      attach(c);
+    });
+  };
+  el('pws-mp-join').onclick=()=>{
+    const c=(el('pws-mp-code').value||'').trim().toUpperCase();
+    if(c.length!==4) return;
+    isHost=false;
+    const d=getDb(); if(!d) return;
+    d.ref('pole_rooms/'+c+'/players/'+myId).set({name:getName(),score:0,mode:'title',veh:'bike'}).then(()=>{
+      el('pws-mp-code-show').textContent=c;
+      el('pws-mp-actions').style.display='none';
+      el('pws-mp-lobby').style.display='flex';
+      el('pws-mp-wait').style.display='block';
+      attach(c);
+    });
+  };
+  el('pws-mp-start').onclick=()=>{ if(roomRef) roomRef.child('started').set(true); };
+  el('pws-mp-wa').onclick=()=>{
+    const url=location.origin+location.pathname+'?room='+encodeURIComponent(code);
+    window.open('https://wa.me/?text='+encodeURIComponent('Join my Pole Wali Sarak race! 🏍️\nRoom Code: '+code+'\nLink: '+url),'_blank');
+  };
+
+  try{
+    const saved=localStorage.getItem('dwl_name');
+    if(saved) el('pws-mp-name').value=saved;
+    const r=new URLSearchParams(location.search).get('room');
+    if(r){
+      el('pws-mp-code').value=r.toUpperCase().slice(0,4);
+      el('pws-mp-ov').style.display='flex';
+    }
+  }catch(e){}
+})();
+</script>
 </html>
